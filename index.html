@@ -1546,7 +1546,7 @@ const TOPICS = [
 
       { id: 11207, name: "Advanced Weapon Upgrades", cur: 3, target: 5, note: "[Omega] ประหยัด Powergrid ปืนสูงสุด -10%" },
 
-      { id: 26259, name: "Hybrid Weapon Rigging", cur: 1, target: 5, note: "[Omega] ลด Penalty ของ Rig ป้อมปืน Hybrid สูงสุด" }
+      { id: 26259, name: "Hybrid Weapon Rigging", cur: 1, target: 5, note: "[Omega • ★ ทีหลัง] ลด PG Penalty ของ Rig ป้อมปืน Hybrid เหลือ 0% (Lv.3-4 ก็พอใช้แล้ว)" }
 
     ]
 
@@ -1598,7 +1598,7 @@ const TOPICS = [
 
       { id: 20314, name: "Target Navigation Prediction", cur: 4, target: 5, note: "[Omega] ยิงเป้าเร็วเข้าแรงสุด" },
 
-      { id: 26260, name: "Launcher Rigging", cur: 3, target: 5, note: "[Omega] ลด CPU Penalty ของ Missile Rigs สูงสุด" }
+      { id: 26260, name: "Launcher Rigging", cur: 3, target: 5, note: "[Omega • ★ ทีหลัง] ลด CPU Penalty ของ Missile Rig เหลือ 0% (Lv.3-4 ก็พอใช้แล้ว)" }
 
     ]
 
@@ -1635,10 +1635,10 @@ const TOPICS = [
       { id: 19759, name: "Long Distance Jamming", cur: 3, target: 5, note: "[Omega] ระยะ Optimal EWAR +50%" },
 
       { id: 19760, name: "Frequency Modulation", cur: 3, target: 5, note: "[Omega] ระยะ Falloff EWAR +50%" },
-      { id: 3427, name: "Electronic Warfare", cur: 4, target: 5, note: "[Omega] ปลด ECM Jammer II และลด Cap สูงสุด" },
-      { id: 3433, name: "Sensor Linking", cur: 3, target: 5, note: "[Omega] ปลด Sensor Dampener II และลด Cap สูงสุด" },
-      { id: 3434, name: "Weapon Disruption", cur: 3, target: 5, note: "[Omega] ปลด Tracking / Guidance Disruptor II และลด Cap สูงสุด" },
-      { id: 19921, name: "Target Painting", cur: 3, target: 5, note: "[Omega] ปลด Target Painter II และลด Cap สูงสุด" }
+      { id: 3427, name: "Electronic Warfare", cur: 4, target: 5, note: "[Omega • ★ เฉพาะทาง] ปลด ECM Jammer II + ลด Cap แจมศัตรู (ใช้เฉพาะสายแจม PvP)" },
+      { id: 3433, name: "Sensor Linking", cur: 3, target: 5, note: "[Omega • ★ เฉพาะทาง] ปลด Sensor Dampener II (ลดระยะ/ความไวล็อกเป้าของศัตรู)" },
+      { id: 3434, name: "Weapon Disruption", cur: 3, target: 5, note: "[Omega • ★★ กลาง] ปลด Tracking/Guidance Disruptor II (ป่วนปืน/จรวดบอสและ PvP ได้ดี)" },
+      { id: 19921, name: "Target Painting", cur: 3, target: 5, note: "[Omega • ★★ กลาง] ปลด Target Painter II (ขยายเป้าให้ Missile/ปืนใหญ่ยิงเรือเล็กเข้าเต็มขึ้น)" }
 
     ]
 
@@ -1798,46 +1798,46 @@ const TOPICS = [
 
       // Gallente & Amarr Subcaps + T2/T3
 
-      { id: 3328, name: "Gallente Frigate", cur: 3, target: 5, note: "[Omega • Gallente] ทางผ่าน Assault Frigate (Enyo/Ishkur) / Interceptor / Covert Ops (Helios) / Nemesis" },
+      { id: 3328, name: "Gallente Frigate", cur: 3, target: 5, note: "[Omega • ★★★ สำคัญมาก] ปลดทางผ่าน Enyo/Ishkur (ลง Burner/PvE), Interceptor, Helios, Nemesis" },
 
-      { id: 33093, name: "Gallente Destroyer", cur: 4, target: 5, note: "[Omega • Gallente] ทางผ่าน Tactical Destroyer (Hecate) / Interdictor / Command Destroyer" },
+      { id: 33093, name: "Gallente Destroyer", cur: 4, target: 5, note: "[Omega • ★★ กลาง] ปลดทางผ่าน Hecate (T3D ยิงแรงมาก) / Eris / Magus" },
 
-      { id: 33097, name: "Gallente Battlecruiser", cur: 4, target: 5, note: "[Omega • Gallente] ทางผ่าน Command Ships (Astarte / Eos)" },
+      { id: 33097, name: "Gallente Battlecruiser", cur: 4, target: 5, note: "[Omega • ★ ทีหลัง] ดันโบนัส BC 100% และปลดทางผ่าน Command Ships (Astarte/Eos)" },
 
-      { id: 3331, name: "Amarr Frigate", cur: 3, target: 5, note: "[Omega • Amarr] ทางผ่าน Assault Frigate (Retribution/Vengeance) / Interceptor / Anathema / Purifier" },
+      { id: 3331, name: "Amarr Frigate", cur: 3, target: 5, note: "[Omega • ★★★ สำคัญมาก] ปลดทางผ่าน Retribution/Vengeance (ลง Burner/Abyssal), Anathema, Purifier" },
 
-      { id: 33091, name: "Amarr Destroyer", cur: 3, target: 5, note: "[Omega • Amarr] ทางผ่าน Tactical Destroyer (Confessor) / Interdictor / Command Destroyer" },
+      { id: 33091, name: "Amarr Destroyer", cur: 3, target: 5, note: "[Omega • ★★ กลาง] ปลดทางผ่าน Confessor (T3D เลเซอร์) / Heretic / Pontifex" },
 
-      { id: 12095, name: "Assault Frigates", cur: 0, target: 5, note: "[Omega • T2 Frigate] ขับ Enyo / Ishkur / Retribution / Vengeance (เก่งมากสำหรับ Burner & PvE/PvP)" },
+      { id: 12095, name: "Assault Frigates", cur: 0, target: 5, note: "[Omega • ★★★ สำคัญมาก] ขับ Enyo/Retribution/Vengeance — ฟาร์ม Burner Lv.4 และ Abyssal T1-T5 หาเงินไว" },
 
-      { id: 12092, name: "Interceptors", cur: 0, target: 4, note: "[Omega • T2 Frigate] ขับ Ares / Taranis / Malediction / Crusader (วาร์ปไว กัน Bubble)" },
+      { id: 12092, name: "Interceptors", cur: 0, target: 4, note: "[Omega • ★★ กลาง] ขับ Ares/Malediction — ยานเดินทางวาร์ปไว <2s วิ่งข้าม Nullsec/Lowsec สบาย" },
 
-      { id: 12093, name: "Covert Ops", cur: 0, target: 4, note: "[Omega • T2 Frigate] ขับ Helios / Anathema (สแกน) และ Nemesis / Purifier (Stealth Bomber)" },
-      { id: 28615, name: "Electronic Attack Ships", cur: 0, target: 5, note: "[Omega • T2 EWAR Frigate] ขับ Keres (Damp/Point ไกล) / Sentinel (Neut/TD)" },
+      { id: 12093, name: "Covert Ops", cur: 0, target: 4, note: "[Omega • ★★ กลาง] ขับ Helios/Anathema (สแกน Relic/Data แรงสุด) และ Bomber (Nemesis/Purifier)" },
+      { id: 28615, name: "Electronic Attack Ships", cur: 0, target: 5, note: "[Omega • ★ เฉพาะทาง] ขับ Keres / Sentinel — เรือป่วน PvP เป็นหลัก (ไม่ใช่สายฟาร์ม)" },
 
-      { id: 11579, name: "Cloaking", cur: 0, target: 4, note: "[Omega • Utility] ปลด Covert Ops Cloaking Device II (วาร์ปขณะพรางตัว)" },
-      { id: 12098, name: "Interdictors", cur: 0, target: 4, note: "[Omega • T2 Destroyer] ขับ Eris / Heretic (ยิง Bubble ดักวาร์ป)" },
-      { id: 37615, name: "Command Destroyers", cur: 0, target: 4, note: "[Omega • T2 Destroyer] ขับ Magus / Pontifex (Micro Jump Field + Command Burst)" },
+      { id: 11579, name: "Cloaking", cur: 0, target: 4, note: "[Omega • ★★ กลาง] ปลด Covert Ops Cloak II (วาร์ปขณะพรางตัวได้ ใช้คู่ Covert Ops/Recon/T3C)" },
+      { id: 12098, name: "Interdictors", cur: 0, target: 4, note: "[Omega • ★ เฉพาะทาง] ขับ Eris / Heretic — ยิง Bubble ดักวาร์ปใน Nullsec/WH (PvP Fleet)" },
+      { id: 37615, name: "Command Destroyers", cur: 0, target: 4, note: "[Omega • ★ เฉพาะทาง] ขับ Magus / Pontifex — วาร์ปดีดทั้งฝูง (Boosh) + บัฟ Fleet" },
 
-      { id: 35685, name: "Gallente Tactical Destroyer", cur: 0, target: 5, note: "[Omega • T3 Destroyer] ขับ Hecate (Hybrid + ความเร็ว/ดาเมจสูงมาก)" },
+      { id: 35685, name: "Gallente Tactical Destroyer", cur: 0, target: 5, note: "[Omega • ★★ กลาง] ขับ Hecate — T3D ปืน Blaster แรงสุด ล่า DED/PvP ดีมาก" },
 
-      { id: 34390, name: "Amarr Tactical Destroyer", cur: 0, target: 5, note: "[Omega • T3 Destroyer] ขับ Confessor (Laser + Armor Tank)" },
+      { id: 34390, name: "Amarr Tactical Destroyer", cur: 0, target: 5, note: "[Omega • ★★ กลาง] ขับ Confessor — T3D เลเซอร์ ลง C1-C3 Wormhole / DED เล็กได้ดี" },
 
-      { id: 16591, name: "Heavy Assault Cruisers", cur: 0, target: 5, note: "[Omega • T2 Cruiser] ขับ Ishtar / Deimos / Zealot / Sacrilege (Ishtar ฟาร์ม PvE อันดับต้นๆ)" },
+      { id: 16591, name: "Heavy Assault Cruisers", cur: 0, target: 5, note: "[Omega • ★★★ สำคัญมาก] ขับ Ishtar / Sacrilege — Ishtar ฟาร์ม PvE & Abyssal ทำเงินคุ้มค่า Omega สุดๆ" },
 
-      { id: 12096, name: "Logistics Cruisers", cur: 0, target: 5, note: "[Omega • T2 Cruiser] ขับ Oneiros / Guardian (สายฮีล Fleet)" },
+      { id: 12096, name: "Logistics Cruisers", cur: 0, target: 5, note: "[Omega • ★ เฉพาะทาง] ขับ Oneiros / Guardian — สายฮีล Fleet/Incursion (เล่นคนเดียวไม่จำเป็น)" },
 
-      { id: 22761, name: "Recon Ships", cur: 0, target: 4, note: "[Omega • T2 Cruiser] ขับ Arazu / Lachesis / Curse / Pilgrim (สาย EWAR/พรางตัว)" },
-      { id: 28609, name: "Heavy Interdiction Cruisers", cur: 0, target: 4, note: "[Omega • T2 Cruiser] ขับ Phobos / Devoter (HIC จับตาย / Bubble)" },
+      { id: 22761, name: "Recon Ships", cur: 0, target: 4, note: "[Omega • ★ เฉพาะทาง] ขับ Arazu / Lachesis / Curse / Pilgrim — เน้น EWAR/พรางตัวใน PvP" },
+      { id: 28609, name: "Heavy Interdiction Cruisers", cur: 0, target: 4, note: "[Omega • ★ เฉพาะทาง] ขับ Phobos / Devoter — เรือจับตาย PvP Fleet/WH" },
 
-      { id: 23950, name: "Command Ships", cur: 0, target: 4, note: "[Omega • T2 BC] ขับ Astarte / Eos / Absolution / Damnation" },
+      { id: 23950, name: "Command Ships", cur: 0, target: 4, note: "[Omega • ★ ทีหลัง] ขับ Astarte / Eos / Absolution — บัฟ Fleet ใหญ่ (เทรนนานมาก)" },
 
-      { id: 28667, name: "Marauders", cur: 0, target: 4, note: "[Omega • T2 Battleship] ขับ Kronos (Hybrid) / Paladin (Laser) — เจ้าแห่ง PvE Lv.4 & Abyssal" },
-      { id: 28656, name: "Black Ops", cur: 0, target: 4, note: "[Omega • T2 Battleship] ขับ Sin / Redeemer (Battleship พรางตัว/Jump Drive)" },
+      { id: 28667, name: "Marauders", cur: 0, target: 4, note: "[Omega • ★★★ สำคัญมาก] ขับ Kronos / Paladin — ราชา Lv.4 Mission & PvE ใหญ่ (ทำเงินคืนค่า Omega ไวมาก)" },
+      { id: 28656, name: "Black Ops", cur: 0, target: 4, note: "[Omega • ★ ทีหลัง] ขับ Sin / Redeemer — เรือพรางตัวกระโดด Jump Drive (แพงและใช้เฉพาะ PvP)" },
 
-      { id: 30652, name: "Gallente Strategic Cruiser", cur: 0, target: 5, note: "[Omega • T3 Cruiser] ขับ Proteus (ต้องเทรน Subsystem เพิ่ม)" },
+      { id: 30652, name: "Gallente Strategic Cruiser", cur: 0, target: 5, note: "[Omega • ★ ทีหลัง] ขับ Proteus — ยืดหยุ่นสูงแต่ต้องเทรน Subsystem เพิ่มอีก 4 สกิล + ตายแล้วเสีย SP" },
 
-      { id: 30650, name: "Amarr Strategic Cruiser", cur: 0, target: 5, note: "[Omega • T3 Cruiser] ขับ Legion (ใช้ได้ทั้ง Laser / Missile / Drone)" }
+      { id: 30650, name: "Amarr Strategic Cruiser", cur: 0, target: 5, note: "[Omega • ★ ทีหลัง] ขับ Legion — ใช้ได้ทั้ง Laser/Missile/Drone แต่ต้องเทรน Subsystem เพิ่มอีก 4 สกิล" }
 
     ]
 

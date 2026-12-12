@@ -1,3146 +1,1509 @@
 <!DOCTYPE html>
-
 <html lang="th">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>EVE Skill Roadmap (Direct EVE ESI Sync) — Storeits Ex</title>
 
 <style>
-
   :root {
-
     --bg: #0a0e17;
-
     --surface: #111827;
-
     --surface2: #182235;
-
     --border: #25334d;
-
     --text: #e2e8f0;
-
     --muted: #94a3b8;
-
     --cyan: #38bdf8;
-
     --gold: #f59e0b;
-
     --green: #22c55e;
-
     --orange: #fb923c;
-
     --purple: #c084fc;
-
   }
-
   * { box-sizing: border-box; }
-
   body {
-
     margin: 0;
-
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-
     background: radial-gradient(circle at top right, #131d33, var(--bg) 55%);
-
     color: var(--text);
-
     line-height: 1.5;
-
     padding: 24px 16px 64px;
-
   }
-
   .container { max-width: 1120px; margin: 0 auto; }
-
   header {
-
     background: linear-gradient(135deg, #131c2e 0%, #0f172a 100%);
-
     border: 1px solid var(--border);
-
     border-radius: 14px;
-
     padding: 22px 24px;
-
     margin-bottom: 18px;
-
     box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-
   }
-
   .header-top {
-
     display: flex;
-
     flex-wrap: wrap;
-
     justify-content: space-between;
-
     align-items: center;
-
     gap: 12px;
-
   }
-
   h1 { margin: 0; font-size: 1.45rem; color: #fff; }
-
   .subtitle { margin: 6px 0 0; color: var(--cyan); font-size: 0.92rem; font-weight: 600; }
-
   .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-
   .pill {
-
     display: inline-flex;
-
     align-items: center;
-
     gap: 6px;
-
     background: rgba(56, 189, 248, 0.12);
-
     border: 1px solid rgba(56, 189, 248, 0.35);
-
     color: var(--cyan);
-
     padding: 6px 12px;
-
     border-radius: 999px;
-
     font-size: 0.85rem;
-
     font-weight: 600;
-
   }
-
   .btn-sync {
-
     background: linear-gradient(135deg, #0284c7, #0ea5e9);
-
     color: #fff;
-
     border: none;
-
     padding: 9px 16px;
-
     border-radius: 9px;
-
     font-size: 0.9rem;
-
     font-weight: 700;
-
     cursor: pointer;
-
     box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
-
     transition: transform 0.12s, filter 0.12s;
-
   }
-
   .btn-sync:hover { filter: brightness(1.1); transform: translateY(-1px); }
-
   .sync-bar {
-
     margin-top: 12px;
-
     padding: 10px 14px;
-
     background: rgba(15, 23, 42, 0.7);
-
     border: 1px solid var(--border);
-
     border-radius: 10px;
-
     font-size: 0.84rem;
-
     color: var(--muted);
-
   }
-
   .sync-bar code {
-
     background: #0b1120;
-
     padding: 2px 6px;
-
     border-radius: 4px;
-
     color: var(--cyan);
-
     user-select: all;
-
   }
-
   .overall-progress { margin-top: 14px; }
-
   .progress-meta {
-
     display: flex;
-
     justify-content: space-between;
-
     font-size: 0.88rem;
-
     color: var(--muted);
-
     margin-bottom: 6px;
-
     flex-wrap: wrap;
-
     gap: 8px;
-
   }
-
   .bar-bg {
-
     width: 100%;
-
     height: 10px;
-
     background: #0b1120;
-
     border-radius: 999px;
-
     overflow: hidden;
-
     border: 1px solid var(--border);
-
   }
-
   .bar-fill {
-
     height: 100%;
-
     background: linear-gradient(90deg, var(--cyan), var(--green));
-
     width: 0%;
-
     transition: width 0.25s ease;
-
   }
-
   .controls {
-
     display: flex;
-
     flex-wrap: wrap;
-
     gap: 8px;
-
     margin-bottom: 20px;
-
     align-items: center;
-
   }
-
   .btn {
-
     background: var(--surface);
-
     color: var(--text);
-
     border: 1px solid var(--border);
-
     padding: 8px 13px;
-
     border-radius: 8px;
-
     cursor: pointer;
-
     font-size: 0.86rem;
-
     transition: all 0.15s;
-
   }
-
   .btn:hover { border-color: var(--cyan); color: #fff; }
-
   .btn.active {
-
     background: rgba(56, 189, 248, 0.18);
-
     border-color: var(--cyan);
-
     color: var(--cyan);
-
     font-weight: 600;
-
   }
-
   .search-input {
-
     background: var(--surface);
-
     border: 1px solid var(--border);
-
     color: var(--text);
-
     padding: 8px 12px;
-
     border-radius: 8px;
-
     font-size: 0.86rem;
-
     min-width: 210px;
-
     margin-left: auto;
-
   }
-
   .search-input:focus { outline: none; border-color: var(--cyan); }
-
-
-
   .section-divider {
-
     margin: 22px 0 12px;
-
     padding: 11px 16px;
-
     border-radius: 10px;
-
     font-size: 1rem;
-
     font-weight: 700;
-
     letter-spacing: 0.2px;
-
     display: flex;
-
     justify-content: space-between;
-
     align-items: center;
-
     flex-wrap: wrap;
-
     gap: 10px;
-
   }
-
   .section-alpha {
-
     background: rgba(56, 189, 248, 0.1);
-
     border: 1px solid rgba(56, 189, 248, 0.35);
-
     color: var(--cyan);
-
   }
-
   .section-omega-toggle {
-
     width: 100%;
-
     background: rgba(192, 132, 252, 0.12);
-
     border: 1px solid rgba(192, 132, 252, 0.45);
-
     color: var(--purple);
-
     cursor: pointer;
-
     text-align: left;
-
     font-family: inherit;
-
     transition: background 0.15s;
-
   }
-
   .section-omega-toggle:hover {
-
     background: rgba(192, 132, 252, 0.2);
-
   }
-
   .omega-container.collapsed { display: none; }
-
-
-
   .topic-card {
-
     background: var(--surface);
-
     border: 1px solid var(--border);
-
     border-radius: 14px;
-
     margin-bottom: 12px;
-
     overflow: hidden;
-
   }
-
   .topic-header {
-
     background: var(--surface2);
-
     padding: 13px 18px;
-
     display: flex;
-
     flex-wrap: wrap;
-
     justify-content: space-between;
-
     align-items: center;
-
     gap: 10px;
-
     cursor: pointer;
-
     user-select: none;
-
     transition: background 0.15s;
-
   }
-
   .topic-header:hover {
-
     background: #1e2a40;
-
   }
-
   .topic-card.expanded .topic-header {
-
     border-bottom: 1px solid var(--border);
-
   }
-
   .topic-left {
-
     display: flex;
-
     align-items: flex-start;
-
     gap: 12px;
-
     flex: 1;
-
     min-width: 240px;
-
   }
-
   .topic-arrow {
-
     color: var(--cyan);
-
     font-size: 0.95rem;
-
     margin-top: 3px;
-
     width: 16px;
-
     flex-shrink: 0;
-
   }
-
   .topic-card.omega-card .topic-arrow { color: var(--purple); }
-
   .topic-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
   .topic-badge {
-
     font-size: 0.72rem;
-
     font-weight: 700;
-
     padding: 2px 8px;
-
     border-radius: 6px;
-
     text-transform: uppercase;
-
   }
-
   .badge-alpha { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
-
   .badge-omega { background: rgba(192, 132, 252, 0.16); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.4); }
-
   .topic-title { margin: 0; font-size: 1.04rem; color: #fff; }
-
   .topic-desc { margin: 3px 0 0; font-size: 0.82rem; color: var(--muted); }
-
   .topic-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
   .topic-count { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
-
   .topic-count.all-done { color: var(--green); }
-
   .btn-copy {
-
     font-size: 0.78rem;
-
     padding: 6px 11px;
-
     background: rgba(56, 189, 248, 0.1);
-
     border: 1px solid rgba(56, 189, 248, 0.35);
-
     color: var(--cyan);
-
     border-radius: 6px;
-
     cursor: pointer;
-
     font-weight: 600;
-
   }
-
   .btn-copy:hover { background: rgba(56, 189, 248, 0.22); color: #fff; }
-
-
-
   .topic-body.collapsed { display: none; }
-
   .skill-list { padding: 0; }
-
   .skill-row {
-
     display: grid;
-
     grid-template-columns: 28px 1fr auto auto;
-
     align-items: center;
-
     gap: 12px;
-
     padding: 9px 18px;
-
     border-bottom: 1px solid rgba(37, 51, 77, 0.45);
-
   }
-
   .skill-row:last-child { border-bottom: none; }
-
   .skill-row:hover { background: rgba(255, 255, 255, 0.025); }
-
   .skill-row.done { opacity: 0.65; }
-
   .skill-row.done .skill-name { color: var(--muted); }
-
   .state-icon { font-size: 1.05rem; text-align: center; }
-
   .skill-name { font-weight: 600; color: #f1f5f9; font-size: 0.94rem; }
-
   .skill-note { font-size: 0.81rem; color: var(--muted); margin-top: 2px; }
-
   .lvl-box {
-
     display: flex;
-
     align-items: center;
-
     gap: 6px;
-
     font-size: 0.82rem;
-
     white-space: nowrap;
-
   }
-
   .lvl-cur {
-
     background: #0f172a;
-
     border: 1px solid var(--border);
-
     padding: 3px 8px;
-
     border-radius: 6px;
-
     color: var(--muted);
-
   }
-
   .lvl-target {
-
     background: rgba(56, 189, 248, 0.12);
-
     border: 1px solid rgba(56, 189, 248, 0.3);
-
     padding: 3px 8px;
-
     border-radius: 6px;
-
     color: var(--cyan);
-
     font-weight: 600;
-
   }
-
   .omega-card .lvl-target {
-
     background: rgba(192, 132, 252, 0.14);
-
     border-color: rgba(192, 132, 252, 0.35);
-
     color: var(--purple);
-
   }
-
   .status-tag {
-
     font-size: 0.78rem;
-
     font-weight: 600;
-
     padding: 3px 9px;
-
     border-radius: 999px;
-
     white-space: nowrap;
-
   }
-
   .st-done { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-
   .st-train { background: rgba(56, 189, 248, 0.2); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.45); }
-
   .st-queued { background: rgba(245, 158, 11, 0.16); color: var(--gold); }
-
   .st-prog { background: rgba(251, 146, 60, 0.15); color: var(--orange); }
-
   .st-todo { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
-
   .esi-row {
-
     margin-top: 12px;
-
     display: flex;
-
     flex-wrap: wrap;
-
     gap: 8px;
-
     align-items: center;
-
   }
-
   .client-input {
-
     background: #0b1120;
-
     border: 1px solid var(--border);
-
     color: var(--text);
-
     padding: 8px 12px;
-
     border-radius: 8px;
-
     font-size: 0.85rem;
-
     min-width: 260px;
-
     flex: 1;
-
   }
-
   .client-input:focus { outline: none; border-color: var(--cyan); }
-
   .btn-sso {
-
     background: linear-gradient(135deg, #059669, #10b981);
-
     color: #fff;
-
     border: none;
-
     padding: 9px 15px;
-
     border-radius: 9px;
-
     font-size: 0.86rem;
-
     font-weight: 700;
-
     cursor: pointer;
-
   }
-
   .btn-sso:hover { filter: brightness(1.1); }
-
   .setup-details {
-
     margin-top: 10px;
-
     background: rgba(15, 23, 42, 0.75);
-
     border: 1px solid var(--border);
-
     border-radius: 10px;
-
     padding: 8px 14px;
-
     font-size: 0.83rem;
-
     color: var(--muted);
-
   }
-
   .setup-details summary { cursor: pointer; color: var(--cyan); font-weight: 600; }
-
   .setup-details code { background: #0b1120; padding: 2px 6px; border-radius: 4px; color: var(--cyan); user-select: all; }
-
   .queue-banner {
-
     margin-top: 12px;
-
     padding: 10px 14px;
-
     border-radius: 10px;
-
     background: rgba(56, 189, 248, 0.08);
-
     border: 1px solid rgba(56, 189, 248, 0.3);
-
     font-size: 0.86rem;
-
     display: none;
-
     flex-wrap: wrap;
-
     justify-content: space-between;
-
     gap: 8px;
-
   }
-
-
-
   .sub-group {
-
     border-top: 1px dashed var(--border);
-
   }
-
   .sub-group:first-child { border-top: none; }
-
   .todo-group { background: rgba(251, 146, 60, 0.03); }
-
   .done-group { background: rgba(15, 23, 42, 0.45); }
-
-
-
   .group-toggle {
-
     width: 100%;
-
     background: transparent;
-
     border: none;
-
     padding: 9px 18px;
-
     text-align: left;
-
     font-size: 0.84rem;
-
     font-weight: 600;
-
     cursor: pointer;
-
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
-
     font-family: inherit;
-
   }
-
   .todo-toggle { color: var(--orange); }
-
   .todo-toggle:hover { background: rgba(251, 146, 60, 0.08); }
-
   .done-toggle { color: var(--green); }
-
   .done-toggle:hover { background: rgba(34, 197, 94, 0.08); }
-
   .group-items.collapsed { display: none; }
-
-
-
   @media (max-width: 720px) {
-
     .skill-row { grid-template-columns: 26px 1fr; }
-
     .lvl-box, .status-tag { grid-column: 2; justify-self: start; }
-
   }
 
 </style>
-
 </head>
 
 <body>
-
 <div class="container">
-
   <header>
-
     <div class="header-top">
-
       <div>
-
         <h1>EVE Skill Roadmap (ซิงค์ EVE Online โดยตรง) — Storeits Ex</h1>
-
         <p class="subtitle">แยกตามหัวข้อ • ดึงสกิล + Skill Queue จากเกมโดยตรง (กำลังเรียน / อยู่ในคิว / ยังไม่ได้ยัดคิว / ครบเป้า)</p>
-
       </div>
-
       <div class="header-actions">
-
         <span class="pill" id="syncBadge">⏳ ยังไม่ได้ซิงค์สด</span>
-
         <button class="btn-sync" id="syncBtn">🔄 Refresh (ดึงจาก EVE สด)</button>
-
       </div>
-
     </div>
-
-
-
     <div class="esi-row">
-
       <input type="text" class="client-input" id="clientIdInput" placeholder="วาง EVE Developer Client ID ที่นี่ (ตั้งค่าครั้งเดียว)">
-
       <button class="btn-sso" id="ssoBtn">🔗 เชื่อมต่อ EVE Online (SSO)</button>
-
       <button class="btn" id="logoutBtn" style="display:none;">ออกจากระบบ</button>
-
     </div>
-
-
-
     <div class="sync-bar">
-
       <span id="syncStatusText">💡 ใส่ <b>Client ID</b> แล้วกด <b>🔗 เชื่อมต่อ EVE Online (SSO)</b> เพื่อซิงค์สกิล + Skill Queue สดจากเกม</span>
-
     </div>
-
-
-
     <div class="queue-banner" id="queueBanner"></div>
-
-
-
     <details class="setup-details">
-
       <summary>❓ วิธีสร้าง Client ID ฟรีจาก EVE Online (ทำครั้งเดียว ~1 นาที)</summary>
-
       <ol style="margin:8px 0 4px; padding-left:20px; line-height:1.7;">
-
         <li>เข้าเว็บ <a href="https://developers.eveonline.com/applications" target="_blank" style="color:var(--cyan);">developers.eveonline.com/applications</a> แล้วล็อกอินไอดี EVE</li>
-
         <li>กด <b>Create New Application</b> → ตั้งชื่ออะไรก็ได้ (เช่น <code>My Skill Roadmap</code>)</li>
-
         <li>Connection Type เลือก <b>Authentication &amp; API Access</b></li>
-
         <li>ช่อง <b>Callback URL</b> ใส่ลิงก์เว็บ GitHub Pages ของคุณ: <code id="callbackUrlHint">https://&lt;username&gt;.github.io/&lt;repo&gt;/</code></li>
-
         <li>เพิ่ม <b>Permissions (Scopes)</b> 2 ตัวนี้: <code>esi-skills.read_skills.v1</code> และ <code>esi-skills.read_skillqueue.v1</code></li>
-
         <li>กด Create แล้วก๊อป <b>Client ID</b> มาวางในช่องด้านบน จากนั้นกด <b>🔗 เชื่อมต่อ EVE Online (SSO)</b></li>
-
       </ol>
-
     </details>
-
-
-
     <div class="overall-progress">
-
       <div class="progress-meta">
-
         <span>ความคืบหน้า Alpha Max (เป้าหมายหลัก)</span>
-
         <span id="overallText">0 / 0 (0%)</span>
-
       </div>
-
       <div class="bar-bg"><div class="bar-fill" id="overallBar"></div></div>
-
     </div>
-
   </header>
-
-
-
   <div class="controls">
-
     <button class="btn active" data-filter="all">ทั้งหมด</button>
-
     <button class="btn" data-filter="unqueued">📌 ยังไม่ได้ยัดคิว</button>
-
     <button class="btn" data-filter="queued">⏳ กำลังเรียน / อยู่ในคิว</button>
-
     <button class="btn" data-filter="done">✅ ตันแล้ว</button>
-
     <button class="btn" data-filter="alpha">🔵 เฉพาะ Alpha Max</button>
-
     <button class="btn" data-filter="omega">🟣 เฉพาะ Omega</button>
-
     <button class="btn" id="expandAllBtn">📂 คลี่ทุกหัวข้อ</button>
-
     <button class="btn" id="collapseAllBtn">📁 พับทุกหัวข้อ</button>
-
     <input type="text" class="search-input" id="searchBox" placeholder="ค้นหาชื่อสกิล...">
-
   </div>
-
-
-
   <div id="roadmap"></div>
-
 </div>
-
-
 
 <script>
 
 // ================= SKILL DATA BY TOPIC =================
-
 const TOPICS = [
 
   // ---------- 1. HYBRID TURRET ----------
-
   {
-
     id: "t1_hybrid",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • HYBRID TURRET",
-
     title: "1. Hybrid Turret",
-
     desc: "ป้อมปืน Hybrid (Blaster / Railgun) ทุกระยะ + สกิลซัพพอร์ตป้อมปืนและ Rigging (ตันระดับ Alpha)",
-
     skills: [
-
       { id: 3301, name: "Small Hybrid Turret", cur: 3, target: 5, note: "ปืน Hybrid เล็ก (Frigate / Destroyer) — ดัน Lv.5 ปลด T2 Small Hybrid ได้ใน Alpha" },
-
       { id: 3304, name: "Medium Hybrid Turret", cur: 4, target: 5, note: "ปืน Hybrid กลาง (Vexor / Cruiser / BC) — ดัน Lv.5 เพิ่มดาเมจเต็มเพดาน Alpha + ปลด T2" },
-
       { id: 3307, name: "Large Hybrid Turret", cur: 3, target: 4, note: "ปืน Hybrid ใหญ่ (Battleship) — ตัน Alpha Lv.4" },
-
       { id: 12210, name: "Small Blaster Specialization", cur: 0, target: 3, note: "ปลดปืน Small Blaster II (ตัน Alpha Lv.3)" },
-
       { id: 11082, name: "Small Railgun Specialization", cur: 0, target: 3, note: "ปลดปืน Small Railgun II (ตัน Alpha Lv.3)" },
-
       { id: 12211, name: "Medium Blaster Specialization", cur: 0, target: 3, note: "ปลดปืน Medium Blaster II (ตัน Alpha Lv.3)" },
-
       { id: 12206, name: "Medium Railgun Specialization", cur: 0, target: 3, note: "ปลดปืน Medium Railgun II (ตัน Alpha Lv.3)" },
-
       { id: 26259, name: "Hybrid Weapon Rigging", cur: 1, target: 3, note: "ลด Penalty ของ Rig ป้อมปืน Hybrid (ตัน Alpha Lv.3)" },
-
       { id: 3300, name: "Gunnery", cur: 5, target: 5, note: "ยิงป้อมปืนทุกชนิดเร็วขึ้น +2%/เลเวล (ตัน Alpha Lv.5)" },
-
       { id: 3310, name: "Rapid Firing", cur: 4, target: 4, note: "เพิ่มอัตราการยิง ROF ป้อมปืน +4%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 3315, name: "Surgical Strike", cur: 4, target: 4, note: "เพิ่มดาเมจป้อมปืน +3%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 3312, name: "Motion Prediction", cur: 4, target: 4, note: "เพิ่ม Tracking ช่วยยิงเป้าวิ่งไวโดนง่ายขึ้น (ตัน Alpha Lv.4)" },
-
       { id: 3311, name: "Sharpshooter", cur: 4, target: 4, note: "เพิ่มระยะ Optimal Range +5%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 3317, name: "Trajectory Analysis", cur: 4, target: 4, note: "เพิ่มระยะ Falloff +5%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 3316, name: "Controlled Bursts", cur: 4, target: 4, note: "ลดการใช้ Cap ของปืน Hybrid -5%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 3318, name: "Weapon Upgrades", cur: 4, target: 5, note: "ลด CPU ของป้อมปืนและปลด Magnetic Field Stabilizer II (ตัน Alpha Lv.5)" },
-
       { id: 11207, name: "Advanced Weapon Upgrades", cur: 3, target: 3, note: "ลด Powergrid ของป้อมปืนและ Launcher (ตัน Alpha Lv.3)" }
-
     ]
-
   },
-
-
 
   // ---------- 2. MISSILE ----------
-
   {
-
     id: "t2_missile",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • MISSILE",
-
     title: "2. Missile",
-
     desc: "จรวดทุกขนาด (Rocket / Light / HAM / Heavy / Cruise / Torpedo) + สกิลเร่งดาเมจ/ระยะ/ความแม่นยำ",
-
     skills: [
-
       { id: 3319, name: "Missile Launcher Operation", cur: 4, target: 5, note: "ยิงจรวดไวขึ้น +10% และจำเป็นสำหรับ Launcher T2 (ตัน Alpha Lv.5)" },
-
       { id: 3320, name: "Rockets", cur: 3, target: 5, note: "จรวดระยะประชิดสำหรับเรือเล็ก (ตัน Alpha Lv.5)" },
-
       { id: 3321, name: "Light Missiles", cur: 4, target: 5, note: "หัวใจของ RLML (+25% ดาเมจ & ปลด T2 Rapid Light Launcher ใน Alpha ได้!)" },
-
       { id: 25719, name: "Heavy Assault Missiles", cur: 3, target: 4, note: "สาย HAM ยิงต่อเนื่อง PvE (ตัน Alpha Lv.4)" },
-
       { id: 3324, name: "Heavy Missiles", cur: 1, target: 5, note: "ใช้กับ Rapid Heavy Missile Launcher (RHML) และ Heavy Missile (ตัน Alpha Lv.5)" },
-
       { id: 3326, name: "Cruise Missiles", cur: 0, target: 4, note: "จรวดยิงไกล Battleship 100+ km (ตัน Alpha Lv.4)" },
-
       { id: 3325, name: "Torpedoes", cur: 0, target: 4, note: "จรวดระยะประชิดดาเมจหนักสุดของ Battleship (ตัน Alpha Lv.4)" },
-
-      { id: 20315, name: "Warhead Upgrades", cur: 3, target: 4, note: "+2%/เลเวล ดาเมจจรวดทุกชนิด (ตัน Alpha Lv.4)" },
-
-      { id: 20312, name: "Guided Missile Precision", cur: 3, target: 4, note: "ลด Explosion Radius ช่วยให้จรวดยิงเรือเล็กเข้าเต็มขึ้น (ตัน Alpha Lv.4)" },
-
+      { id: 20315, name: "Warhead Upgrades", cur: 3, target: 3, note: "+2%/เลเวล ดาเมจจรวดทุกชนิด (ตัน Alpha Lv.3)" },
+      { id: 20312, name: "Guided Missile Precision", cur: 3, target: 3, note: "ลด Explosion Radius ช่วยให้จรวดยิงเรือเล็กเข้าเต็มขึ้น (ตัน Alpha Lv.3)" },
       { id: 12442, name: "Missile Projection", cur: 4, target: 4, note: "เพิ่มความเร็วลูกจรวด +10%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 12441, name: "Missile Bombardment", cur: 4, target: 4, note: "เพิ่มระยะเวลาบินของจรวด +10%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 21071, name: "Rapid Launch", cur: 4, target: 4, note: "ยิงจรวดรัวขึ้น +3%/เลเวล (ตัน Alpha Lv.4)" },
-
-      { id: 20314, name: "Target Navigation Prediction", cur: 4, target: 4, note: "ลดผลกระทบจากความเร็วเป้า ทำให้ยิงเป้าวิ่งไวแรงขึ้น (ตัน Alpha Lv.4)" },
-
+      { id: 20314, name: "Target Navigation Prediction", cur: 4, target: 3, note: "ลดผลกระทบจากความเร็วเป้า ทำให้ยิงเป้าวิ่งไวแรงขึ้น (ตัน Alpha Lv.3)" },
       { id: 20209, name: "Rocket Specialization", cur: 0, target: 3, note: "ปลด Rocket Launcher II (ตัน Alpha Lv.3)" },
-
       { id: 20210, name: "Light Missile Specialization", cur: 0, target: 3, note: "ปลด RLML II / Light Missile Launcher II (ตัน Alpha Lv.3)" },
-
       { id: 25718, name: "Heavy Assault Missile Specialization", cur: 0, target: 3, note: "ปลด HAM Launcher II (ตัน Alpha Lv.3)" },
-
       { id: 20211, name: "Heavy Missile Specialization", cur: 0, target: 3, note: "ปลด RHML II / Heavy Missile Launcher II (ตัน Alpha Lv.3)" },
-
       { id: 26260, name: "Launcher Rigging", cur: 3, target: 3, note: "ลด CPU Penalty ของ Missile Rigs (ตัน Alpha Lv.3)" }
-
     ]
-
   },
-
-
 
   // ---------- 3. EWAR WEAPON ----------
-
   {
-
     id: "t3_ewar",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • EWAR WEAPON",
-
     title: "3. Ewar Weapon",
-
     desc: "อาวุธและโมดูลป่วนศัตรู: Web, Scram, Neut/Nos, ECM, Tracking/Guidance Disruptor, Dampener, Painter",
-
     skills: [
-
       { id: 3435, name: "Propulsion Jamming", cur: 3, target: 4, note: "ลด Cap ของ Web (สโลว์), Warp Scrambler (ห้ามวาร์ป), Warp Disruptor (ตัน Alpha Lv.4)" },
-
       { id: 3423, name: "Capacitor Emission Systems", cur: 3, target: 4, note: "ลด Cap ของ Energy Neutralizer & Nosferatu (ดูด/เผา Cap ศัตรู, ตัน Alpha Lv.4)" },
-
       { id: 19759, name: "Long Distance Jamming", cur: 3, target: 4, note: "เพิ่ม Optimal Range ของ EWAR ทุกชนิด +10%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 19760, name: "Frequency Modulation", cur: 3, target: 4, note: "เพิ่ม Falloff Range ของ EWAR ทุกชนิด +10%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 3434, name: "Weapon Disruption", cur: 3, target: 4, note: "ลด Cap ของ Tracking / Guidance Disruptor (ป่วนปืน/จรวดศัตรู, ตัน Alpha Lv.4)" },
-
       { id: 3427, name: "Electronic Warfare", cur: 4, target: 4, note: "ลด Cap ของ ECM Jammer (แจมให้ศัตรูหลุดล็อกเป้า, ตัน Alpha Lv.4)" },
-
       { id: 3433, name: "Sensor Linking", cur: 3, target: 3, note: "ลด Cap ของ Sensor Dampener (ลดระยะล็อก/ความไวล็อกเป้าศัตรู, ตัน Alpha Lv.3)" },
-
       { id: 19921, name: "Target Painting", cur: 3, target: 3, note: "ลด Cap ของ Target Painter (ขยาย Signature ให้ยิงเป้าเล็กเข้าแรงขึ้น, ตัน Alpha Lv.3)" }
-
     ]
-
   },
-
-
 
   // ---------- 4. DRONE รวม EWAR ----------
-
   {
-
     id: "t4_drone",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • DRONE + EWAR",
-
     title: "4. Drone รวม Ewar",
-
     desc: "สกิลโดรนพื้นฐาน (จำนวน, ขนาด, ดาเมจ, ระยะ, ความเร็ว, ความอึด) และ EWAR/Salvage Drones",
-
     skills: [
-
       { id: 3436, name: "Drones", cur: 5, target: 5, note: "ปล่อยโดรนได้สูงสุด 5 ตัวพร้อมกัน (ตัน Alpha Lv.5)" },
-
       { id: 24241, name: "Light Drone Operation", cur: 5, target: 5, note: "เพิ่มดาเมจ Light Drone +5%/เลเวล (ตัน Alpha Lv.5)" },
-
       { id: 33699, name: "Medium Drone Operation", cur: 4, target: 4, note: "เพิ่มดาเมจ Medium Drone +5%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 3441, name: "Heavy Drone Operation", cur: 3, target: 3, note: "เพิ่มดาเมจ Heavy Drone +5%/เลเวล (ตัน Alpha Lv.3)" },
-
-      { id: 3442, name: "Drone Interfacing", cur: 4, target: 4, note: "เพิ่มดาเมจและอัตราขุดของโดรนทุกชนิด +10%/เลเวล (ตัน Alpha Lv.4)" },
-
+      { id: 3442, name: "Drone Interfacing", cur: 4, target: 3, note: "เพิ่มดาเมจและอัตราขุดของโดรนทุกชนิด +10%/เลเวล (ตัน Alpha Lv.3)" },
       { id: 3437, name: "Drone Avionics", cur: 4, target: 4, note: "เพิ่มระยะควบคุมโดรน +5 km/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 23618, name: "Drone Durability", cur: 4, target: 4, note: "เพิ่ม HP เกราะ/เกราะพลังงาน/Hull ของโดรน +5%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 12305, name: "Drone Navigation", cur: 4, target: 4, note: "เพิ่มความเร็วการบินของโดรน +5%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 23606, name: "Drone Sharpshooting", cur: 4, target: 4, note: "เพิ่มระยะยิง Optimal ของโดรน +5%/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 26255, name: "Drones Rigging", cur: 3, target: 3, note: "ลด Penalty ของ Drone Rigs (ตัน Alpha Lv.3)" },
-
       { id: 3440, name: "Salvage Drone Operation", cur: 0, target: 3, note: "ใช้โดรนเก็บซากอัตโนมัติ (Salvage Drone I) — Alpha เรียนได้ถึง Lv.3" }
-
     ]
-
   },
-
-
 
   // ---------- 5. DRONE FACTION ----------
-
   {
-
     id: "t5_drone_faction",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • DRONE FACTION",
-
     title: "5. Drone Faction (อัพแล้วโดรนแต่ละเผ่าเก่งขึ้น + หมายเหตุ Ewar)",
-
     desc: "ปลดและเพิ่มดาเมจโดรน T2 แยกตามเผ่า (Alpha ตัน Lv.2 • หมายเหตุ: EWAR Drone ใช้ Advanced Drone Avionics ในส่วน Omega)",
-
     skills: [
-
       { id: 12486, name: "Gallente Drone Specialization", cur: 2, target: 2, note: "ปลด Hobgoblin II / Hammerhead II / Ogre II (ดาเมจ Thermal แรงสุด, ตัน Alpha Lv.2)" },
-
       { id: 12484, name: "Amarr Drone Specialization", cur: 0, target: 2, note: "ปลด Acolyte II / Infiltrator II / Praetor II (ดาเมจ EM, ตัน Alpha Lv.2)" },
-
       { id: 12487, name: "Caldari Drone Specialization", cur: 0, target: 2, note: "ปลด Hornet II / Vespa II / Wasp II (ดาเมจ Kinetic, ตัน Alpha Lv.2)" },
-
       { id: 12485, name: "Minmatar Drone Specialization", cur: 0, target: 2, note: "ปลด Warrior II / Valkyrie II / Berserker II (บินไว ดาเมจ Explosive, ตัน Alpha Lv.2)" }
-
     ]
-
   },
-
-
 
   // ---------- 6. SHIP PERFORMANCE ----------
-
   {
-
     id: "t6_ship_perf",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • SHIP PERFORMANCE",
-
     title: "6. Ship Performance (อัพแล้วยานทุกลำเก่งขึ้น อึด เลี้ยว เร่ง)",
-
     desc: "สกิลแกนหลักที่ใช้ร่วมกันได้กับยานทุกลำ: Fitting, Capacitor, Armor, Shield, ความเร็ว/เลี้ยว/วาร์ป และล็อกเป้า",
-
     skills: [
-
       // Fitting & Capacitor
-
       { id: 3426, name: "CPU Management", cur: 5, target: 5, note: "[Fitting] +5% CPU ยานทุกลำ (ตัน Alpha Lv.5)" },
-
       { id: 3413, name: "Power Grid Management", cur: 5, target: 5, note: "[Fitting] +5% Powergrid ยานทุกลำ (ตัน Alpha Lv.5)" },
-
       { id: 3424, name: "Energy Grid Upgrades", cur: 4, target: 5, note: "[Fitting] ลด CPU ของ Cap Power Relay II / Flux Coil (ตัน Alpha Lv.5)" },
-
       { id: 3432, name: "Electronics Upgrades", cur: 3, target: 5, note: "[Fitting] ลด CPU ของ Sensor Booster II / Co-Processor (ตัน Alpha Lv.5)" },
-
       { id: 26252, name: "Jury Rigging", cur: 3, target: 3, note: "[Rigging] ทางผ่านสกิล Rigging ทุกสาย (ตัน Alpha Lv.3)" },
-
       { id: 26254, name: "Astronautics Rigging", cur: 3, target: 3, note: "[Rigging] ลด Cap Penalty ของ Rig เครื่องยนต์/วาร์ป (ตัน Alpha Lv.3)" },
-
       { id: 3418, name: "Capacitor Management", cur: 4, target: 4, note: "[Cap] +5%/เลเวล ความจุ Cap สูงสุด (ตัน Alpha Lv.4)" },
-
-      { id: 3417, name: "Capacitor Systems Operation", cur: 4, target: 4, note: "[Cap] รีชาร์จ Cap ไวขึ้น +5%/เลเวล (ตัน Alpha Lv.4)" },
-
+      { id: 3417, name: "Capacitor Systems Operation", cur: 4, target: 3, note: "[Cap] รีชาร์จ Cap ไวขึ้น +5%/เลเวล (ตัน Alpha Lv.3)" },
       // Armor & Hull
-
       { id: 3392, name: "Mechanics", cur: 4, target: 5, note: "[Hull] +5%/เลเวล Hull HP เพิ่มความอึดทุกลำ (ตัน Alpha Lv.5)" },
-
       { id: 3394, name: "Hull Upgrades", cur: 5, target: 5, note: "[Armor] +5%/เลเวล Armor HP และปลด Damage Control II (ตัน Alpha Lv.5)" },
-
       { id: 3393, name: "Repair Systems", cur: 5, target: 5, note: "[Armor] ซ่อมเกราะเร็วขึ้นและปลด Armor Repairer II (ตัน Alpha Lv.5)" },
-
       { id: 26253, name: "Armor Rigging", cur: 3, target: 3, note: "[Armor] ลด Penalty ของ Armor Rigs (ตัน Alpha Lv.3)" },
-
       { id: 33078, name: "Armor Layering", cur: 1, target: 1, note: "[Armor] ลด Mass Penalty ของ Armor Plate (ตัน Alpha Lv.1)" },
-
       { id: 22806, name: "EM Armor Compensation", cur: 2, target: 2, note: "[Armor] เพิ่มกัน EM เมื่อใช้ Energized Membrane/Plating (ตัน Alpha Lv.2)" },
-
       { id: 22809, name: "Thermal Armor Compensation", cur: 2, target: 2, note: "[Armor] เพิ่มกัน Thermal (ตัน Alpha Lv.2)" },
-
       { id: 22808, name: "Kinetic Armor Compensation", cur: 2, target: 2, note: "[Armor] เพิ่มกัน Kinetic (ตัน Alpha Lv.2)" },
-
       { id: 22807, name: "Explosive Armor Compensation", cur: 2, target: 2, note: "[Armor] เพิ่มกัน Explosive (ตัน Alpha Lv.2)" },
-
       // Shield
-
-      { id: 3405, name: "Shield Operation", cur: 5, target: 5, note: "[Shield] รีเกราะ Shield ไวขึ้น +5%/เลเวล (ตัน Alpha Lv.5)" },
-
+      { id: 3405, name: "Shield Operation", cur: 5, target: 4, note: "[Shield] รีเกราะ Shield ไวขึ้น +5%/เลเวล (ตัน Alpha Lv.4)" },
       { id: 3416, name: "Shield Management", cur: 3, target: 4, note: "[Shield] +5%/เลเวล Shield HP (ตัน Alpha Lv.4)" },
-
       { id: 3419, name: "Shield Upgrades", cur: 1, target: 4, note: "[Shield] ลด PG ของ Shield Extender / Amplifier (ตัน Alpha Lv.4)" },
-
       { id: 3420, name: "Tactical Shield Manipulation", cur: 4, target: 4, note: "[Shield] ป้องกันดาเมจทะลุเกราะ + ปลด Invul/Hardener (ตัน Alpha Lv.4)" },
-
       { id: 3425, name: "Shield Compensation", cur: 4, target: 4, note: "[Shield] ลด Cap ของ Shield Booster (ตัน Alpha Lv.4)" },
-
       { id: 26261, name: "Shield Rigging", cur: 0, target: 3, note: "[Shield] ลด Penalty ของ Shield Rigs (ตัน Alpha Lv.3)" },
-
       { id: 12365, name: "EM Shield Compensation", cur: 0, target: 2, note: "[Shield] เพิ่มกัน EM ของ Shield Amplifier/Passive (ตัน Alpha Lv.2)" },
-
       { id: 11566, name: "Thermal Shield Compensation", cur: 0, target: 2, note: "[Shield] เพิ่มกัน Thermal ของ Shield Amplifier/Passive (ตัน Alpha Lv.2)" },
-
       { id: 12366, name: "Kinetic Shield Compensation", cur: 0, target: 2, note: "[Shield] เพิ่มกัน Kinetic ของ Shield Amplifier/Passive (ตัน Alpha Lv.2)" },
-
       { id: 12367, name: "Explosive Shield Compensation", cur: 0, target: 2, note: "[Shield] เพิ่มกัน Explosive ของ Shield Amplifier/Passive (ตัน Alpha Lv.2)" },
-
       // Navigation (เลี้ยว เร่ง วาร์ป)
-
       { id: 3327, name: "Spaceship Command", cur: 4, target: 4, note: "[Nav] เพิ่มความคล่องตัว Agility +2%/เลเวล ทุกลำ (ตัน Alpha Lv.4)" },
-
       { id: 3449, name: "Navigation", cur: 4, target: 4, note: "[Nav] เพิ่มความเร็วเรือสูงสุด +5%/เลเวล (ตัน Alpha Lv.4)" },
-
-      { id: 3453, name: "Evasive Maneuvering", cur: 4, target: 4, note: "[Nav] หันหัว/เลี้ยว/วาร์ปไวขึ้น +5%/เลเวล (ตัน Alpha Lv.4)" },
-
+      { id: 3453, name: "Evasive Maneuvering", cur: 4, target: 3, note: "[Nav] หันหัว/เลี้ยว/วาร์ปไวขึ้น +5%/เลเวล (ตัน Alpha Lv.3)" },
       { id: 3452, name: "Acceleration Control", cur: 3, target: 3, note: "[Nav] เพิ่มบูสต์ความเร็ว AB & MWD +5%/เลเวล (ตัน Alpha Lv.3)" },
-
       { id: 3450, name: "Afterburner", cur: 3, target: 3, note: "[Nav] ลดระยะเวลา Cycle ของ AB (ตัน Alpha Lv.3)" },
-
-      { id: 3451, name: "Fuel Conservation", cur: 3, target: 3, note: "[Nav] ลด Cap ของ Afterburner -10%/เลเวล (ตัน Alpha Lv.3)" },
-
+      { id: 3451, name: "Fuel Conservation", cur: 3, target: 4, note: "[Nav] ลด Cap ของ Afterburner -10%/เลเวล (ตัน Alpha Lv.4)" },
       { id: 3454, name: "High Speed Maneuvering", cur: 3, target: 3, note: "[Nav] ลด Cap ของ MWD -5%/เลเวล (ตัน Alpha Lv.3)" },
-
-      { id: 3455, name: "Warp Drive Operation", cur: 4, target: 4, note: "[Nav] ลด Cap ที่ใช้ตอนวาร์ป -10%/เลเวล (ตัน Alpha Lv.4)" },
-
+      { id: 3455, name: "Warp Drive Operation", cur: 4, target: 3, note: "[Nav] ลด Cap ที่ใช้ตอนวาร์ป -10%/เลเวล (ตัน Alpha Lv.3)" },
       // Targeting & Overheat
-
       { id: 3429, name: "Target Management", cur: 3, target: 4, note: "[Target] ล็อกเป้าพร้อมกันได้มากขึ้น (ตัน Alpha Lv.4)" },
-
       { id: 3428, name: "Long Range Targeting", cur: 3, target: 3, note: "[Target] เพิ่มระยะล็อกเป้า +5%/เลเวล (ตัน Alpha Lv.3)" },
-
-      { id: 3431, name: "Signature Analysis", cur: 4, target: 4, note: "[Target] ล็อกเป้าไวขึ้น +5%/เลเวล (ตัน Alpha Lv.4)" },
-
+      { id: 3431, name: "Signature Analysis", cur: 4, target: 3, note: "[Target] ล็อกเป้าไวขึ้น +5%/เลเวล (ตัน Alpha Lv.3)" },
       { id: 28164, name: "Thermodynamics", cur: 4, target: 4, note: "[Heat] ลดความเสียหายจากการ Overheat ปืน/โมดูล (ตัน Alpha Lv.4)" }
-
     ]
-
   },
-
-
 
   // ---------- 7. SHIP FACTION ----------
-
   {
-
     id: "t7_ship_faction",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • SHIP FACTION",
-
     title: "7. Ship Faction (อัพแล้วยาน/โดรนแต่ละเผ่าเก่งขึ้น)",
-
     desc: "สกิลประจำตัวยานรบ 4 เผ่า (Amarr, Gallente, Caldari, Minmatar) — เพิ่มโบนัสเฉพาะลำ ทั้งดาเมจปืน/จรวด/โดรน และความอึด (Alpha ตัน Lv.4)",
-
     skills: [
-
       // Amarr (Prophecy, Armageddon Navy)
-
       { id: 3331, name: "Amarr Frigate", cur: 3, target: 4, note: "[Amarr] โบนัสเรือ Frigate เผ่า Amarr (ตัน Alpha Lv.4)" },
-
       { id: 33091, name: "Amarr Destroyer", cur: 3, target: 4, note: "[Amarr] โบนัสเรือ Destroyer เผ่า Amarr (ตัน Alpha Lv.4)" },
-
       { id: 3335, name: "Amarr Cruiser", cur: 3, target: 4, note: "[Amarr] โบนัสเรือ Cruiser เผ่า Amarr (Arbitrator / Omen, ตัน Alpha Lv.4)" },
-
       { id: 33095, name: "Amarr Battlecruiser", cur: 3, target: 4, note: "[Amarr] หัวใจ Prophecy: +10% Drone HP/Dmg และ +4% Armor Resist/เลเวล (ตัน Alpha Lv.4)" },
-
       { id: 3339, name: "Amarr Battleship", cur: 0, target: 4, note: "[Amarr] หัวใจ Armageddon Navy: โบนัส Drone/Missile/Neut (ตัน Alpha Lv.4)" },
-
       // Gallente (Vexor, Tristan, Myrmidon, Dominix)
-
       { id: 3328, name: "Gallente Frigate", cur: 3, target: 4, note: "[Gallente] โบนัส Frigate (Tristan เรือโดรนเล็ก, ตัน Alpha Lv.4)" },
-
       { id: 33093, name: "Gallente Destroyer", cur: 4, target: 4, note: "[Gallente] โบนัส Destroyer (Algos เรือโดรน, ตัน Alpha Lv.4)" },
-
       { id: 3332, name: "Gallente Cruiser", cur: 4, target: 4, note: "[Gallente] หัวใจ Vexor: +10% Drone HP/Dmg และโบนัส Hybrid (ตัน Alpha Lv.4)" },
-
       { id: 33097, name: "Gallente Battlecruiser", cur: 4, target: 4, note: "[Gallente] โบนัส Battlecruiser (Myrmidon / Brutix, ตัน Alpha Lv.4)" },
-
       { id: 3336, name: "Gallente Battleship", cur: 0, target: 4, note: "[Gallente] โบนัส Battleship (Dominix เรือโดรนใหญ่ / Megathron, ตัน Alpha Lv.4)" },
-
       // Caldari
-
       { id: 3330, name: "Caldari Frigate", cur: 3, target: 4, note: "[Caldari] โบนัส Frigate (Kestrel / Heron, ตัน Alpha Lv.4)" },
-
       { id: 33092, name: "Caldari Destroyer", cur: 3, target: 4, note: "[Caldari] โบนัส Destroyer (Cormorant / Corax, ตัน Alpha Lv.4)" },
-
       { id: 3334, name: "Caldari Cruiser", cur: 2, target: 4, note: "[Caldari] โบนัส Cruiser (Caracal / Moa, ตัน Alpha Lv.4)" },
-
       { id: 33096, name: "Caldari Battlecruiser", cur: 0, target: 4, note: "[Caldari] โบนัส Battlecruiser (Drake / Ferox, ตัน Alpha Lv.4)" },
-
       { id: 3338, name: "Caldari Battleship", cur: 0, target: 4, note: "[Caldari] โบนัส Battleship (Raven / Scorpion, ตัน Alpha Lv.4)" },
-
       // Minmatar
-
       { id: 3329, name: "Minmatar Frigate", cur: 3, target: 4, note: "[Minmatar] โบนัส Frigate (Breacher / Slasher, ตัน Alpha Lv.4)" },
-
       { id: 33094, name: "Minmatar Destroyer", cur: 3, target: 4, note: "[Minmatar] โบนัส Destroyer (Thrasher / Talwar, ตัน Alpha Lv.4)" },
-
       { id: 3333, name: "Minmatar Cruiser", cur: 2, target: 4, note: "[Minmatar] โบนัส Cruiser (Stabber / Rupture, ตัน Alpha Lv.4)" },
-
       { id: 33098, name: "Minmatar Battlecruiser", cur: 0, target: 4, note: "[Minmatar] โบนัส Battlecruiser (Hurricane / Cyclone, ตัน Alpha Lv.4)" },
-
       { id: 3337, name: "Minmatar Battleship", cur: 0, target: 4, note: "[Minmatar] โบนัส Battleship (Typhoon / Tempest, ตัน Alpha Lv.4)" },
-
       // Haulers (Alpha Lv.1)
-
       { id: 3343, name: "Amarr Hauler", cur: 0, target: 1, note: "[Amarr] ขับเรือขนส่ง T1 เผ่า Amarr (Sigil / Bestower, ตัน Alpha Lv.1)" },
-
       { id: 3340, name: "Gallente Hauler", cur: 0, target: 1, note: "[Gallente] ขับเรือขนส่ง T1 เผ่า Gallente (Epithal / Miasmos / Iteron V, ตัน Alpha Lv.1)" },
-
       { id: 3342, name: "Caldari Hauler", cur: 0, target: 1, note: "[Caldari] ขับเรือขนส่ง T1 เผ่า Caldari (Badger / Tayra, ตัน Alpha Lv.1)" },
-
       { id: 3341, name: "Minmatar Hauler", cur: 0, target: 1, note: "[Minmatar] ขับเรือขนส่ง T1 เผ่า Minmatar (Wreathe / Mammoth, ตัน Alpha Lv.1)" }
-
     ]
-
   },
-
-
 
   // ---------- 8. MINING ----------
-
   {
-
     id: "t8_mining",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • MINING",
-
     title: "8. Mining",
-
     desc: "ขุดแร่ (Pioneer / Venture) + เพิ่มผลผลิต Yield + หลอมแร่ (Reprocessing)",
-
     skills: [
-
       { id: 89241, name: "Mining Destroyer", cur: 1, target: 4, note: "สกิลประจำตัว Pioneer เพิ่มผลผลิตการขุดและความเร็ว (ตัน Alpha Lv.4)" },
-
       { id: 32918, name: "Mining Frigate", cur: 3, target: 4, note: "สกิลประจำตัว Venture เพิ่มผลผลิตการขุด (ตัน Alpha Lv.4)" },
-
-      { id: 3386, name: "Mining", cur: 4, target: 5, note: "+5%/เลเวล Mining Yield และปลด Miner II (ตัน Alpha Lv.5)" },
-
-      { id: 3410, name: "Astrogeology", cur: 0, target: 4, note: "+5%/เลเวล Mining Yield สำหรับสายขุด (ตัน Alpha Lv.4)" },
-
+      { id: 3386, name: "Mining", cur: 4, target: 4, note: "+5%/เลเวล Mining Yield (ตัน Alpha Lv.4 — Miner II ต้อง Omega)" },
+      { id: 3410, name: "Astrogeology", cur: 0, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — มีอยู่ในส่วน Omega)" },
       { id: 22578, name: "Mining Upgrades", cur: 4, target: 4, note: "ลด CPU Penalty ของ Mining Laser Upgrade II (ตัน Alpha Lv.4)" },
-
-      { id: 3385, name: "Reprocessing", cur: 2, target: 4, note: "เพิ่มแร่ที่ได้จากการหลอมเพื่อนำไปผลิตของใช้เอง (ตัน Alpha Lv.4)" }
-
+      { id: 3385, name: "Reprocessing", cur: 2, target: 3, note: "เพิ่มแร่ที่ได้จากการหลอมเพื่อนำไปผลิตของใช้เอง (ตัน Alpha Lv.3)" }
     ]
-
   },
-
-
 
   // ---------- 9. ค้าขาย QOL อื่นๆ ----------
-
   {
-
     id: "t9_trade_qol",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • TRADE & QOL",
-
     title: "9. ค้าขาย QOL อื่นๆ",
-
     desc: "การค้าขาย, สัญญา, ค่า Standing เควส, Implant (Cybernetics), สำรวจ/เก็บซาก และผลิตของ",
-
     skills: [
-
       { id: 3443, name: "Trade", cur: 2, target: 3, note: "[Trade] เพิ่มจำนวน Market Order พร้อมกัน (ตัน Alpha Lv.3)" },
-
-      { id: 3444, name: "Retail", cur: 0, target: 2, note: "[Trade] เพิ่มจำนวน Market Order ต่อเนื่องจาก Trade (ตัน Alpha Lv.2)" },
-
-      { id: 3446, name: "Broker Relations", cur: 3, target: 3, note: "[Trade] ลดค่าธรรมเนียม Broker Fee (ตัน Alpha Lv.3)" },
-
-      { id: 25235, name: "Contracting", cur: 1, target: 1, note: "[Trade] เพิ่มจำนวน Contract ที่เปิดพร้อมกันได้ (ตัน Alpha Lv.1)" },
-
+      { id: 3444, name: "Retail", cur: 0, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — มีอยู่ในส่วน Omega)" },
+      { id: 3446, name: "Broker Relations", cur: 3, target: 2, note: "[Trade] ลดค่าธรรมเนียม Broker Fee (ตัน Alpha Lv.2)" },
+      { id: 25235, name: "Contracting", cur: 1, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega • Alpha เปิดได้ฟรี 1 สัญญา)" },
       { id: 3355, name: "Social", cur: 2, target: 3, note: "[QOL] เพิ่มค่า Standing ที่ได้จากเควส +5%/เลเวล (ตัน Alpha Lv.3)" },
-
-      { id: 3359, name: "Connections", cur: 0, target: 3, note: "[QOL] บวก Standing เริ่มต้นกับ NPC ที่เป็นมิตร (ตัน Alpha Lv.3)" },
-
-      { id: 3361, name: "Security Connections", cur: 0, target: 3, note: "[QOL] เพิ่ม LP ที่ได้จากเควสสาย Security +10%/เลเวล (ตัน Alpha Lv.3)" },
-
+      { id: 3359, name: "Connections", cur: 0, target: 2, note: "[QOL] บวก Standing เริ่มต้นกับ NPC ที่เป็นมิตร (ตัน Alpha Lv.2)" },
+      { id: 3361, name: "Security Connections", cur: 0, target: 2, note: "[QOL] เพิ่ม LP ที่ได้จากเควสสาย Security +10%/เลเวล (ตัน Alpha Lv.2)" },
       { id: 3357, name: "Diplomacy", cur: 0, target: 3, note: "[QOL] ช่วยลดค่า Standing ติดลบกับ Faction ที่เป็นศัตรู (ตัน Alpha Lv.3)" },
-
-      { id: 3356, name: "Negotiation", cur: 0, target: 3, note: "[QOL] เพิ่มค่าจ้าง ISK จากเควส +5%/เลเวล (ตัน Alpha Lv.3)" },
-
-      { id: 3411, name: "Cybernetics", cur: 4, target: 4, note: "[QOL] ใส่ Implant +Attribute และ +สกิลยานได้ระดับสูงขึ้น (ตัน Alpha Lv.4)" },
-
+      { id: 3356, name: "Negotiation", cur: 0, target: 2, note: "[QOL] เพิ่มค่าจ้าง ISK จากเควส +5%/เลเวล (ตัน Alpha Lv.2)" },
+      { id: 3411, name: "Cybernetics", cur: 4, target: 3, note: "[QOL] ใส่ Implant +Attribute ได้ถึง +3 (ตัน Alpha Lv.3 • +4/+5 ต้อง Omega)" },
       { id: 25863, name: "Salvaging", cur: 3, target: 3, note: "[QOL] เพิ่มโอกาสเก็บซากยาน + ปลด Salvager (ตัน Alpha Lv.3)" },
-
       { id: 21718, name: "Hacking", cur: 3, target: 3, note: "[QOL] เจาะกล่อง Data Site (ตัน Alpha Lv.3)" },
-
       { id: 13278, name: "Archaeology", cur: 3, target: 3, note: "[QOL] เจาะกล่อง Relic Site (ตัน Alpha Lv.3)" },
-
       { id: 3412, name: "Astrometrics", cur: 3, target: 3, note: "[QOL] เพิ่มความแรงสแกน Probe (ตัน Alpha Lv.3)" },
-
-      { id: 3380, name: "Industry", cur: 4, target: 4, note: "[QOL] ลดเวลาผลิตของ (ตัน Alpha Lv.4)" },
-
+      { id: 3380, name: "Industry", cur: 4, target: 5, note: "[QOL] ลดเวลาผลิตของ (ตัน Alpha Lv.5)" },
       { id: 3387, name: "Mass Production", cur: 3, target: 3, note: "[QOL] เพิ่มคิวผลิตพร้อมกัน (ตัน Alpha Lv.3)" },
-
       { id: 3402, name: "Science", cur: 4, target: 4, note: "[QOL] ลดเวลา Copy/Research Blueprint (ตัน Alpha Lv.4)" },
-
       { id: 25739, name: "Astrometric Rangefinding", cur: 0, target: 2, note: "[QOL] เพิ่มความแรงสแกน Probe +5%/เลเวล (ตัน Alpha Lv.2)" },
-
       { id: 25810, name: "Astrometric Pinpointing", cur: 0, target: 2, note: "[QOL] ลดความคลาดเคลื่อนของ Probe Scan (ตัน Alpha Lv.2)" },
-
       { id: 25811, name: "Astrometric Acquisition", cur: 0, target: 2, note: "[QOL] สแกน Probe ไวขึ้น +5%/เลเวล (ตัน Alpha Lv.2)" }
-
     ]
-
   },
-
-
 
   // ---------- 10. ENERGY & PROJECTILE TURRET ----------
-
   {
-
     id: "t10_energy_proj",
-
     loop: "alpha",
-
     badgeClass: "badge-alpha",
-
     badgeText: "ALPHA MAX • ENERGY & PROJECTILE",
-
     title: "10. Energy & Projectile Turret (เลเซอร์ Amarr & ปืนกล Minmatar)",
-
     desc: "ป้อมปืนเลเซอร์ (Pulse / Beam สำหรับยาน Amarr) และปืนกล/ปืนใหญ่ (Autocannon / Artillery สำหรับยาน Minmatar) ระดับ Alpha",
-
     skills: [
-
       // Energy (Amarr)
-
       { id: 3303, name: "Small Energy Turret", cur: 0, target: 5, note: "[Energy] ปืนเลเซอร์เล็ก (Frigate / Destroyer, ตัน Alpha Lv.5)" },
-
       { id: 3306, name: "Medium Energy Turret", cur: 0, target: 5, note: "[Energy] ปืนเลเซอร์กลาง (Cruiser / BC, ตัน Alpha Lv.5)" },
-
       { id: 3309, name: "Large Energy Turret", cur: 0, target: 4, note: "[Energy] ปืนเลเซอร์ใหญ่ (Battleship, ตัน Alpha Lv.4)" },
-
       { id: 12213, name: "Small Pulse Laser Specialization", cur: 0, target: 3, note: "[Energy] ปลด Small Pulse Laser II (ตัน Alpha Lv.3)" },
-
       { id: 11083, name: "Small Beam Laser Specialization", cur: 0, target: 3, note: "[Energy] ปลด Small Beam Laser II (ตัน Alpha Lv.3)" },
-
       { id: 12214, name: "Medium Pulse Laser Specialization", cur: 0, target: 3, note: "[Energy] ปลด Medium Pulse Laser II (ตัน Alpha Lv.3)" },
-
       { id: 12204, name: "Medium Beam Laser Specialization", cur: 0, target: 3, note: "[Energy] ปลด Medium Beam Laser II (ตัน Alpha Lv.3)" },
-
       { id: 26258, name: "Energy Weapon Rigging", cur: 0, target: 3, note: "[Energy] ลด Penalty ของ Rig ป้อมปืนเลเซอร์ (ตัน Alpha Lv.3)" },
-
       // Projectile (Minmatar)
-
       { id: 3302, name: "Small Projectile Turret", cur: 0, target: 5, note: "[Projectile] ปืน Projectile เล็ก (ตัน Alpha Lv.5)" },
-
       { id: 3305, name: "Medium Projectile Turret", cur: 0, target: 5, note: "[Projectile] ปืน Projectile กลาง (ตัน Alpha Lv.5)" },
-
       { id: 3308, name: "Large Projectile Turret", cur: 0, target: 4, note: "[Projectile] ปืน Projectile ใหญ่ (ตัน Alpha Lv.4)" },
-
       { id: 11084, name: "Small Autocannon Specialization", cur: 0, target: 3, note: "[Projectile] ปลด Small Autocannon II (ตัน Alpha Lv.3)" },
-
       { id: 12201, name: "Small Artillery Specialization", cur: 0, target: 3, note: "[Projectile] ปลด Small Artillery II (ตัน Alpha Lv.3)" },
-
       { id: 12208, name: "Medium Autocannon Specialization", cur: 0, target: 3, note: "[Projectile] ปลด Medium Autocannon II (ตัน Alpha Lv.3)" },
-
       { id: 12202, name: "Medium Artillery Specialization", cur: 0, target: 3, note: "[Projectile] ปลด Medium Artillery II (ตัน Alpha Lv.3)" },
-
       { id: 26257, name: "Projectile Weapon Rigging", cur: 0, target: 3, note: "[Projectile] ลด Penalty ของ Rig ป้อมปืน Projectile (ตัน Alpha Lv.3)" }
-
     ]
-
   },
-
-
 
   // ================= OMEGA SECTION (กดเปิดดูเมื่ออยากเทพขึ้น) =================
-
   {
-
     id: "o1_hybrid",
-
     loop: "omega",
-
     badgeClass: "badge-omega",
-
     badgeText: "OMEGA • HYBRID TURRET",
-
     title: "1. Hybrid Turret (Omega — ปลด T2 Blaster / Railgun & ปืนใหญ่)",
-
     desc: "ปลดปืน Tech 2 (Small/Medium/Large) + ลูกกระสุน Void/Null/Javelin/Spike และดันซัพพอร์ต Lv.5",
-
     skills: [
-
       { id: 3307, name: "Large Hybrid Turret", cur: 3, target: 5, note: "[Omega] ดาเมจปืนใหญ่ + ทางผ่าน T2 Large Hybrid" },
-
       { id: 12210, name: "Small Blaster Specialization", cur: 0, target: 4, note: "[Omega] ใส่ Small Blaster II + ลูก Void/Null" },
-
       { id: 11082, name: "Small Railgun Specialization", cur: 0, target: 4, note: "[Omega] ใส่ Small Railgun II + ลูก Javelin/Spike" },
-
       { id: 12211, name: "Medium Blaster Specialization", cur: 0, target: 4, note: "[Omega] ใส่ Medium Blaster II + ลูก Void/Null" },
-
       { id: 12206, name: "Medium Railgun Specialization", cur: 0, target: 4, note: "[Omega] ใส่ Medium Railgun II + ลูก Javelin/Spike" },
-
       { id: 12212, name: "Large Blaster Specialization", cur: 0, target: 4, note: "[Omega] ใส่ Large Blaster II" },
-
       { id: 12207, name: "Large Railgun Specialization", cur: 0, target: 4, note: "[Omega] ใส่ Large Railgun II" },
-
       { id: 3310, name: "Rapid Firing", cur: 4, target: 5, note: "[Omega] ROF ป้อมปืนสูงสุด +20%" },
-
       { id: 3315, name: "Surgical Strike", cur: 4, target: 5, note: "[Omega] ดาเมจป้อมปืนสูงสุด +15%" },
-
       { id: 3312, name: "Motion Prediction", cur: 4, target: 5, note: "[Omega] Tracking สูงสุด +25%" },
-
       { id: 3311, name: "Sharpshooter", cur: 4, target: 5, note: "[Omega] Optimal Range สูงสุด +25%" },
-
       { id: 3317, name: "Trajectory Analysis", cur: 4, target: 5, note: "[Omega] Falloff Range สูงสุด +25%" },
-
       { id: 3316, name: "Controlled Bursts", cur: 4, target: 5, note: "[Omega] ประหยัด Cap ปืนสูงสุด -25%" },
-
       { id: 11207, name: "Advanced Weapon Upgrades", cur: 3, target: 5, note: "[Omega] ประหยัด Powergrid ปืนสูงสุด -10%" },
-
       { id: 26259, name: "Hybrid Weapon Rigging", cur: 1, target: 5, note: "[Omega • ★ ทีหลัง] ลด PG Penalty ของ Rig ป้อมปืน Hybrid เหลือ 0% (Lv.3-4 ก็พอใช้แล้ว)" }
-
     ]
-
   },
-
   {
-
     id: "o2_missile",
-
     loop: "omega",
-
     badgeClass: "badge-omega",
-
     badgeText: "OMEGA • MISSILE",
-
     title: "2. Missile (Omega — ปลด T2 RLML / HAM / RHML / Cruise / Torp)",
-
     desc: "ปลด Launcher T2 + ลูกกระสุน Fury/Rage/Precision/Javelin และดันสกิลจรวด Lv.5",
-
     skills: [
-
       { id: 25719, name: "Heavy Assault Missiles", cur: 3, target: 5, note: "[Omega] ทางผ่านไป HAM II" },
-
       { id: 3326, name: "Cruise Missiles", cur: 0, target: 5, note: "[Omega] ทางผ่านไป Cruise Launcher II" },
-
       { id: 3325, name: "Torpedoes", cur: 0, target: 5, note: "[Omega] ทางผ่านไป Torpedo Launcher II" },
-
       { id: 20209, name: "Rocket Specialization", cur: 0, target: 4, note: "[Omega] ใส่ Rocket Launcher II + Rage/Javelin" },
-
       { id: 20210, name: "Light Missile Specialization", cur: 0, target: 4, note: "[Omega] ใส่ RLML II / Light Missile II + Fury/Precision" },
-
       { id: 25718, name: "Heavy Assault Missile Specialization", cur: 0, target: 4, note: "[Omega] ใส่ HAM II + Rage/Javelin" },
-
       { id: 20211, name: "Heavy Missile Specialization", cur: 0, target: 4, note: "[Omega] ใส่ RHML II / Heavy Missile II + Fury/Precision" },
-
       { id: 20212, name: "Cruise Missile Specialization", cur: 0, target: 4, note: "[Omega] ใส่ Cruise Launcher II + Fury/Precision" },
-
       { id: 20213, name: "Torpedo Specialization", cur: 0, target: 4, note: "[Omega] ใส่ Torpedo Launcher II + Rage/Javelin" },
-
       { id: 20315, name: "Warhead Upgrades", cur: 3, target: 5, note: "[Omega] ดาเมจมิสไซล์รวม +10%" },
-
       { id: 21071, name: "Rapid Launch", cur: 4, target: 5, note: "[Omega] ยิงรัวขึ้น +15%" },
-
       { id: 12441, name: "Missile Bombardment", cur: 4, target: 5, note: "[Omega] ระยะเวลาบินจรวด +50%" },
-
       { id: 12442, name: "Missile Projection", cur: 4, target: 5, note: "[Omega] ความเร็วลูกจรวด +50%" },
-
       { id: 20312, name: "Guided Missile Precision", cur: 3, target: 5, note: "[Omega] Explosion Radius เล็กลงสุด" },
-
       { id: 20314, name: "Target Navigation Prediction", cur: 4, target: 5, note: "[Omega] ยิงเป้าเร็วเข้าแรงสุด" },
-
       { id: 26260, name: "Launcher Rigging", cur: 3, target: 5, note: "[Omega • ★ ทีหลัง] ลด CPU Penalty ของ Missile Rig เหลือ 0% (Lv.3-4 ก็พอใช้แล้ว)" }
-
     ]
-
   },
-
   {
-
     id: "o3_ewar",
-
     loop: "omega",
-
     badgeClass: "badge-omega",
-
     badgeText: "OMEGA • EWAR WEAPON",
-
     title: "3. Ewar Weapon (Omega — ป่วนแรงสุด + ปลด T2 Neut/EWAR)",
-
     desc: "ปลด Heavy/Medium Neutralizer II และเพิ่มความแรงของโมดูล EWAR ทุกชนิด",
-
     skills: [
-
       { id: 3423, name: "Capacitor Emission Systems", cur: 3, target: 5, note: "[Omega] ปลด Heavy / Medium Energy Neutralizer II" },
-
       { id: 3435, name: "Propulsion Jamming", cur: 3, target: 5, note: "[Omega] ลด Cap ของ Web / Scram / Disruptor สูงสุด" },
-
       { id: 19761, name: "Signal Dispersion", cur: 0, target: 5, note: "[Omega] เพิ่มความแรงแจมเรดาร์ ECM Jammer (+25%)" },
-
       { id: 19766, name: "Signal Suppression", cur: 0, target: 5, note: "[Omega] เพิ่มความแรง Sensor Dampener (+25%)" },
-
       { id: 19767, name: "Weapon Destabilization", cur: 0, target: 5, note: "[Omega] เพิ่มความแรง Tracking/Guidance Disruptor (+25%)" },
-
       { id: 19922, name: "Signature Focusing", cur: 0, target: 5, note: "[Omega] เพิ่มความแรง Target Painter (+25%)" },
-
       { id: 19759, name: "Long Distance Jamming", cur: 3, target: 5, note: "[Omega] ระยะ Optimal EWAR +50%" },
-
       { id: 19760, name: "Frequency Modulation", cur: 3, target: 5, note: "[Omega] ระยะ Falloff EWAR +50%" },
       { id: 3427, name: "Electronic Warfare", cur: 4, target: 5, note: "[Omega • ★ เฉพาะทาง] ปลด ECM Jammer II + ลด Cap แจมศัตรู (ใช้เฉพาะสายแจม PvP)" },
       { id: 3433, name: "Sensor Linking", cur: 3, target: 5, note: "[Omega • ★ เฉพาะทาง] ปลด Sensor Dampener II (ลดระยะ/ความไวล็อกเป้าของศัตรู)" },
       { id: 3434, name: "Weapon Disruption", cur: 3, target: 5, note: "[Omega • ★★ กลาง] ปลด Tracking/Guidance Disruptor II (ป่วนปืน/จรวดบอสและ PvP ได้ดี)" },
       { id: 19921, name: "Target Painting", cur: 3, target: 5, note: "[Omega • ★★ กลาง] ปลด Target Painter II (ขยายเป้าให้ Missile/ปืนใหญ่ยิงเรือเล็กเข้าเต็มขึ้น)" }
-
     ]
-
   },
-
   {
-
     id: "o4_drone",
-
     loop: "omega",
-
     badgeClass: "badge-omega",
-
     badgeText: "OMEGA • DRONE + EWAR",
-
     title: "4. Drone รวม Ewar (Omega — ปลด T2 Medium/Heavy/Sentry & EWAR Drones)",
-
     desc: "ปลดล็อกโดรนป่วน (EWAR Drones), Sentry Drones, Ogre II และดันดาเมจโดรน +50%",
-
     skills: [
-
       { id: 23566, name: "Advanced Drone Avionics", cur: 0, target: 5, note: "[Omega] ปลดล็อก EWAR Drones (EC-300/600 ECM, Web/TD/TP Drones) + เพิ่มระยะคุมโดรน +15 km" },
-
       { id: 3442, name: "Drone Interfacing", cur: 4, target: 5, note: "[Omega] ดาเมจโดรนทั้งหมด +50%" },
-
       { id: 33699, name: "Medium Drone Operation", cur: 4, target: 5, note: "[Omega] ดาเมจ Medium Drone +25% และปลด T2 Medium" },
-
       { id: 3441, name: "Heavy Drone Operation", cur: 3, target: 5, note: "[Omega] ดาเมจ Heavy Drone +25% และปลด Ogre II" },
-
       { id: 23594, name: "Sentry Drone Interfacing", cur: 0, target: 5, note: "[Omega] ปลด Sentry Drone (Garde/Curator/Warden/Bouncer) ยิงไกลแบบป้อมปืน" },
-
       { id: 3437, name: "Drone Avionics", cur: 4, target: 5, note: "[Omega] ระยะควบคุมโดรน +25 km" },
-
       { id: 23618, name: "Drone Durability", cur: 4, target: 5, note: "[Omega] โดรนถึกขึ้น +25%" },
-
       { id: 12305, name: "Drone Navigation", cur: 4, target: 5, note: "[Omega] โดรนบินไวขึ้น +25%" },
-
       { id: 23606, name: "Drone Sharpshooting", cur: 4, target: 5, note: "[Omega] โดรนยิงไกลขึ้น +25%" }
-
     ]
-
   },
-
   {
-
     id: "o5_drone_faction",
-
     loop: "omega",
-
     badgeClass: "badge-omega",
-
     badgeText: "OMEGA • DRONE FACTION",
-
     title: "5. Drone Faction (Omega — ดันดาเมจโดรน T2 แต่ละเผ่าเต็มสูบ)",
-
     desc: "เพิ่มดาเมจโดรน Tech 2 ของแต่ละเผ่า +2%/เลเวล",
-
     skills: [
-
       { id: 12486, name: "Gallente Drone Specialization", cur: 2, target: 4, note: "[Omega] Hammerhead II / Ogre II แรงขึ้นอีก" },
-
       { id: 12484, name: "Amarr Drone Specialization", cur: 0, target: 4, note: "[Omega] Infiltrator II / Praetor II แรงขึ้น" },
-
       { id: 12487, name: "Caldari Drone Specialization", cur: 0, target: 4, note: "[Omega] Vespa II / Wasp II แรงขึ้น" },
-
       { id: 12485, name: "Minmatar Drone Specialization", cur: 0, target: 4, note: "[Omega] Valkyrie II / Berserker II แรงขึ้น" }
-
     ]
-
   },
-
   {
-
     id: "o6_ship_perf",
-
     loop: "omega",
-
     badgeClass: "badge-omega",
-
     badgeText: "OMEGA • SHIP PERFORMANCE",
-
     title: "6. Ship Performance (Omega — Cap/เกราะ/ความเร็ว/ล็อกเป้า Lv.5)",
-
     desc: "ดันสมรรถนะยานทุกลำให้สุดเพดาน Lv.5 พร้อมปลด T2 MWD / Shield / Armor",
-
     skills: [
-
       { id: 3418, name: "Capacitor Management", cur: 4, target: 5, note: "[Omega] +25% ความจุ Cap สูงสุด" },
-
       { id: 3417, name: "Capacitor Systems Operation", cur: 4, target: 5, note: "[Omega] รี Cap ไวขึ้น +25%" },
-
       { id: 3327, name: "Spaceship Command", cur: 4, target: 5, note: "[Omega] คล่องตัวขึ้นและเป็นทางผ่านยานขั้นสูง" },
-
       { id: 3449, name: "Navigation", cur: 4, target: 5, note: "[Omega] ความเร็วเรือ +25%" },
-
       { id: 3453, name: "Evasive Maneuvering", cur: 4, target: 5, note: "[Omega] หันหัว/วาร์ปไวสุด +25%" },
-
       { id: 3452, name: "Acceleration Control", cur: 3, target: 5, note: "[Omega] บูสต์ความเร็ว AB/MWD +25%" },
-
       { id: 3454, name: "High Speed Maneuvering", cur: 3, target: 5, note: "[Omega] ปลด MWD T2 + ลด Cap สูงสุด" },
-
       { id: 3416, name: "Shield Management", cur: 3, target: 5, note: "[Omega] +25% Shield HP" },
-
       { id: 3419, name: "Shield Upgrades", cur: 1, target: 5, note: "[Omega] ใส่ Shield Extender II ประหยัด PG สุด" },
-
       { id: 3420, name: "Tactical Shield Manipulation", cur: 4, target: 5, note: "[Omega] ดาเมจไม่ทะลุเกราะ Shield" },
-
       { id: 22806, name: "EM Armor Compensation", cur: 2, target: 5, note: "[Omega] กัน EM Armor +25%" },
-
       { id: 22809, name: "Thermal Armor Compensation", cur: 2, target: 5, note: "[Omega] กัน Thermal Armor +25%" },
-
       { id: 22808, name: "Kinetic Armor Compensation", cur: 2, target: 5, note: "[Omega] กัน Kinetic Armor +25%" },
-
       { id: 22807, name: "Explosive Armor Compensation", cur: 2, target: 5, note: "[Omega] กัน Explosive Armor +25%" },
-
       { id: 3429, name: "Target Management", cur: 3, target: 5, note: "[Omega] ล็อกเป้าพร้อมกันสูงสุด" },
-
       { id: 3428, name: "Long Range Targeting", cur: 3, target: 5, note: "[Omega] ระยะล็อกเป้า +25%" },
-
       { id: 3431, name: "Signature Analysis", cur: 4, target: 5, note: "[Omega] ล็อกเป้าไวสุด +25%" },
-
       { id: 28164, name: "Thermodynamics", cur: 4, target: 5, note: "[Omega] Overheat ได้นานขึ้นสุด" }
-
     ]
-
   },
-
   {
-
     id: "o7_ship_faction",
-
     loop: "omega",
-
     badgeClass: "badge-omega",
-
     badgeText: "OMEGA • SHIP FACTION",
-
     title: "7. Ship Faction (Omega — ดันสกิลยานเผ่า Lv.5 ปลด T2/T3)",
-
     desc: "รีดโบนัสประจำตัวยานเต็ม 100% และปลดทางผ่านยาน T2 (HAC, Assault Frigate, Marauder) / T3",
-
     skills: [
-
       { id: 33095, name: "Amarr Battlecruiser", cur: 3, target: 5, note: "[Omega] Prophecy Drone +50% และ Armor Resist +20%" },
-
       { id: 3339, name: "Amarr Battleship", cur: 0, target: 5, note: "[Omega] Armageddon Navy เต็ม 100% (ทางผ่าน Paladin)" },
-
       { id: 3332, name: "Gallente Cruiser", cur: 4, target: 5, note: "[Omega] Vexor เต็ม 100% (ทางผ่าน Ishtar / HAC)" },
-
       { id: 3336, name: "Gallente Battleship", cur: 0, target: 5, note: "[Omega] Dominix / Kronos เต็ม 100%" },
-
       { id: 3335, name: "Amarr Cruiser", cur: 3, target: 5, note: "[Omega] ทางผ่าน Amarr HAC / Recon / Strategic Cruiser" },
-
       { id: 3334, name: "Caldari Cruiser", cur: 2, target: 5, note: "[Omega] ทางผ่าน Cerberus / Tengu" },
-
       { id: 3333, name: "Minmatar Cruiser", cur: 2, target: 5, note: "[Omega] ทางผ่าน Loki / Vagabond" },
-
       // Gallente & Amarr Subcaps + T2/T3
-
       { id: 3328, name: "Gallente Frigate", cur: 3, target: 5, note: "[Omega • ★★★ สำคัญมาก] ปลดทางผ่าน Enyo/Ishkur (ลง Burner/PvE), Interceptor, Helios, Nemesis" },
-
       { id: 33093, name: "Gallente Destroyer", cur: 4, target: 5, note: "[Omega • ★★ กลาง] ปลดทางผ่าน Hecate (T3D ยิงแรงมาก) / Eris / Magus" },
-
       { id: 33097, name: "Gallente Battlecruiser", cur: 4, target: 5, note: "[Omega • ★ ทีหลัง] ดันโบนัส BC 100% และปลดทางผ่าน Command Ships (Astarte/Eos)" },
-
       { id: 3331, name: "Amarr Frigate", cur: 3, target: 5, note: "[Omega • ★★★ สำคัญมาก] ปลดทางผ่าน Retribution/Vengeance (ลง Burner/Abyssal), Anathema, Purifier" },
-
       { id: 33091, name: "Amarr Destroyer", cur: 3, target: 5, note: "[Omega • ★★ กลาง] ปลดทางผ่าน Confessor (T3D เลเซอร์) / Heretic / Pontifex" },
-
       { id: 12095, name: "Assault Frigates", cur: 0, target: 5, note: "[Omega • ★★★ สำคัญมาก] ขับ Enyo/Retribution/Vengeance — ฟาร์ม Burner Lv.4 และ Abyssal T1-T5 หาเงินไว" },
-
       { id: 12092, name: "Interceptors", cur: 0, target: 4, note: "[Omega • ★★ กลาง] ขับ Ares/Malediction — ยานเดินทางวาร์ปไว <2s วิ่งข้าม Nullsec/Lowsec สบาย" },
-
       { id: 12093, name: "Covert Ops", cur: 0, target: 4, note: "[Omega • ★★ กลาง] ขับ Helios/Anathema (สแกน Relic/Data แรงสุด) และ Bomber (Nemesis/Purifier)" },
       { id: 28615, name: "Electronic Attack Ships", cur: 0, target: 5, note: "[Omega • ★ เฉพาะทาง] ขับ Keres / Sentinel — เรือป่วน PvP เป็นหลัก (ไม่ใช่สายฟาร์ม)" },
-
       { id: 11579, name: "Cloaking", cur: 0, target: 4, note: "[Omega • ★★ กลาง] ปลด Covert Ops Cloak II (วาร์ปขณะพรางตัวได้ ใช้คู่ Covert Ops/Recon/T3C)" },
       { id: 12098, name: "Interdictors", cur: 0, target: 4, note: "[Omega • ★ เฉพาะทาง] ขับ Eris / Heretic — ยิง Bubble ดักวาร์ปใน Nullsec/WH (PvP Fleet)" },
       { id: 37615, name: "Command Destroyers", cur: 0, target: 4, note: "[Omega • ★ เฉพาะทาง] ขับ Magus / Pontifex — วาร์ปดีดทั้งฝูง (Boosh) + บัฟ Fleet" },
-
       { id: 35685, name: "Gallente Tactical Destroyer", cur: 0, target: 5, note: "[Omega • ★★ กลาง] ขับ Hecate — T3D ปืน Blaster แรงสุด ล่า DED/PvP ดีมาก" },
-
       { id: 34390, name: "Amarr Tactical Destroyer", cur: 0, target: 5, note: "[Omega • ★★ กลาง] ขับ Confessor — T3D เลเซอร์ ลง C1-C3 Wormhole / DED เล็กได้ดี" },
-
       { id: 16591, name: "Heavy Assault Cruisers", cur: 0, target: 5, note: "[Omega • ★★★ สำคัญมาก] ขับ Ishtar / Sacrilege — Ishtar ฟาร์ม PvE & Abyssal ทำเงินคุ้มค่า Omega สุดๆ" },
-
       { id: 12096, name: "Logistics Cruisers", cur: 0, target: 5, note: "[Omega • ★ เฉพาะทาง] ขับ Oneiros / Guardian — สายฮีล Fleet/Incursion (เล่นคนเดียวไม่จำเป็น)" },
-
       { id: 22761, name: "Recon Ships", cur: 0, target: 4, note: "[Omega • ★ เฉพาะทาง] ขับ Arazu / Lachesis / Curse / Pilgrim — เน้น EWAR/พรางตัวใน PvP" },
       { id: 28609, name: "Heavy Interdiction Cruisers", cur: 0, target: 4, note: "[Omega • ★ เฉพาะทาง] ขับ Phobos / Devoter — เรือจับตาย PvP Fleet/WH" },
-
       { id: 23950, name: "Command Ships", cur: 0, target: 4, note: "[Omega • ★ ทีหลัง] ขับ Astarte / Eos / Absolution — บัฟ Fleet ใหญ่ (เทรนนานมาก)" },
-
       { id: 28667, name: "Marauders", cur: 0, target: 4, note: "[Omega • ★★★ สำคัญมาก] ขับ Kronos / Paladin — ราชา Lv.4 Mission & PvE ใหญ่ (ทำเงินคืนค่า Omega ไวมาก)" },
       { id: 28656, name: "Black Ops", cur: 0, target: 4, note: "[Omega • ★ ทีหลัง] ขับ Sin / Redeemer — เรือพรางตัวกระโดด Jump Drive (แพงและใช้เฉพาะ PvP)" },
-
       { id: 30652, name: "Gallente Strategic Cruiser", cur: 0, target: 5, note: "[Omega • ★ ทีหลัง] ขับ Proteus — ยืดหยุ่นสูงแต่ต้องเทรน Subsystem เพิ่มอีก 4 สกิล + ตายแล้วเสีย SP" },
-
       { id: 30650, name: "Amarr Strategic Cruiser", cur: 0, target: 5, note: "[Omega • ★ ทีหลัง] ขับ Legion — ใช้ได้ทั้ง Laser/Missile/Drone แต่ต้องเทรน Subsystem เพิ่มอีก 4 สกิล" }
-
     ]
-
   },
-
   {
-
     id: "o8_mining",
-
     loop: "omega",
-
     badgeClass: "badge-omega",
-
     badgeText: "OMEGA • MINING",
-
     title: "8. Mining (Omega — Mining Barge / Exhumer / Ice)",
-
     desc: "ปลดเรือขุดใหญ่ (Retriever / Mackinaw / Hulk) และรีดผลผลิตขุด/หลอมแร่ระดับสูงสุด",
-
     skills: [
-
       { id: 89241, name: "Mining Destroyer", cur: 1, target: 5, note: "[Omega] โบนัสเรือ Pioneer เต็ม Lv.5" },
-
       { id: 3410, name: "Astrogeology", cur: 0, target: 5, note: "[Omega] +25% Mining Yield" },
-
       { id: 22578, name: "Mining Upgrades", cur: 4, target: 5, note: "[Omega] ลด CPU Penalty ของตัวเพิ่มขุด" },
-
       { id: 3388, name: "Mining Barge", cur: 0, target: 5, note: "[Omega] ขับ Procurer / Retriever / Covetor และทางผ่าน Exhumers" },
-
       { id: 22551, name: "Exhumers", cur: 0, target: 4, note: "[Omega] ขับ Skiff / Mackinaw / Hulk (เรือขุด T2)" },
-
       { id: 3385, name: "Reprocessing", cur: 2, target: 5, note: "[Omega] ทางผ่าน Reprocessing Efficiency" },
-
       { id: 3389, name: "Reprocessing Efficiency", cur: 0, target: 5, note: "[Omega] เพิ่มแร่ที่ได้จากการหลอมอีก +10%" },
-
       { id: 33941, name: "Ice Harvesting", cur: 0, target: 5, note: "[Omega] ขุดก้อนน้ำแข็ง Ice" }
-
     ]
-
   },
-
   {
-
     id: "o9_trade_qol",
-
     loop: "omega",
-
     badgeClass: "badge-omega",
-
     badgeText: "OMEGA • TRADE & QOL",
-
     title: "9. ค้าขาย QOL อื่นๆ (Omega — ลดภาษีตลาด & Implant +5)",
-
     desc: "ลด Sales Tax / Broker Fee ให้กำไรสูงสุด + ใส่ Implant +5",
-
     skills: [
-
       { id: 16622, name: "Accounting", cur: 0, target: 5, note: "[Omega] ลด Sales Tax ตลาดอย่างมาก (Alpha เรียนไม่ได้)" },
-
       { id: 3446, name: "Broker Relations", cur: 3, target: 5, note: "[Omega] ลด Broker Fee สูงสุด" },
-
       { id: 3443, name: "Trade", cur: 2, target: 5, note: "[Omega] เปิด Market Order ได้มากขึ้น" },
-
       { id: 3444, name: "Retail", cur: 0, target: 5, note: "[Omega] เปิด Market Order ต่อยอด" },
-
       { id: 3411, name: "Cybernetics", cur: 4, target: 5, note: "[Omega] ใส่ Implant +5 Attribute และ High-grade Set" },
-
       { id: 3359, name: "Connections", cur: 0, target: 5, note: "[Omega] Standing NPC สูงสุด" },
-
       { id: 3361, name: "Security Connections", cur: 0, target: 5, note: "[Omega] LP เควส Security +50%" },
-
       { id: 25863, name: "Salvaging", cur: 3, target: 5, note: "[Omega] Salvager II เก็บซาก T2" },
-
       { id: 21718, name: "Hacking", cur: 3, target: 5, note: "[Omega] Data Analyzer II" },
-
       { id: 13278, name: "Archaeology", cur: 3, target: 5, note: "[Omega] Relic Analyzer II" }
-
     ]
-
   }
-
 ];
-
-
-
 const STORAGE_KEY = "eve_ship_skill_roadmap_esi_v1";
-
 const CLIENT_ID_KEY = "eve_roadmap_client_id";
-
 const AUTH_KEY = "eve_sso_auth_v1";
-
 const SCOPES = "esi-skills.read_skills.v1 esi-skills.read_skillqueue.v1";
-
 const REDIRECT_URI = window.location.origin + window.location.pathname;
-
 let currentFilter = "all";
-
-
-
 // Skill Queue state: skillId -> { isTraining: bool, queuedMax: number, finishDate: string|null, pos: number }
-
 let queueMap = {};
-
-
-
 // Track expanded/collapsed state
-
 const expandedTopics = new Set();
-
 const collapsedTodoGroups = new Set();
-
 const expandedDoneGroups = new Set();
-
 let omegaSectionExpanded = false;
 
-
-
 function base64UrlEncode(bytes) {
-
   let bin = "";
-
   bytes.forEach(b => bin += String.fromCharCode(b));
-
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-
 }
-
-
 
 function generateVerifier() {
-
   const arr = new Uint8Array(48);
-
   crypto.getRandomValues(arr);
-
   return base64UrlEncode(arr);
-
 }
-
-
 
 async function sha256Challenge(verifier) {
-
   const data = new TextEncoder().encode(verifier);
-
   const hash = await crypto.subtle.digest("SHA-256", data);
-
   return base64UrlEncode(new Uint8Array(hash));
-
 }
-
-
 
 function decodeJwtPayload(token) {
-
   try {
-
     const part = token.split(".")[1];
-
     const b64 = part.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - part.length % 4) % 4);
-
     const json = decodeURIComponent(escape(atob(b64)));
-
     return JSON.parse(json);
-
   } catch { return {}; }
-
 }
-
-
 
 function loadAuth() {
-
   try {
-
     return JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
-
   } catch { return null; }
-
 }
-
-
 
 function saveAuth(auth) {
-
   localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
-
 }
-
-
 
 function formatTimeLeft(isoStr) {
-
   if (!isoStr) return "";
-
   const ms = new Date(isoStr).getTime() - Date.now();
-
   if (ms <= 0) return "ใกล้เสร็จ";
-
   const totalMin = Math.floor(ms / 60000);
-
   const d = Math.floor(totalMin / 1440);
-
   const h = Math.floor((totalMin % 1440) / 60);
-
   const m = totalMin % 60;
-
   if (d > 0) return `${d}d ${h}h`;
-
   if (h > 0) return `${h}h ${m}m`;
-
   return `${m}m`;
-
 }
-
-
 
 function initData() {
-
   try {
-
     if (location.protocol !== "file:") {
-
       document.getElementById("callbackUrlHint").textContent = REDIRECT_URI;
-
     }
-
     const cid = localStorage.getItem(CLIENT_ID_KEY);
-
     if (cid) document.getElementById("clientIdInput").value = cid;
-
     const raw = localStorage.getItem(STORAGE_KEY);
-
     if (raw) {
-
       const saved = JSON.parse(raw);
-
       if (saved.levels) {
-
         TOPICS.forEach(t => t.skills.forEach(s => {
-
           if (saved.levels[s.id] !== undefined) s.cur = saved.levels[s.id];
-
         }));
-
       }
-
       if (saved.queueMap) queueMap = saved.queueMap;
-
       if (saved.syncLabel) document.getElementById("syncBadge").textContent = saved.syncLabel;
-
     }
-
   } catch (e) {}
-
 }
-
-
 
 function persistAll(syncLabel) {
-
   const levels = {};
-
   TOPICS.forEach(t => t.skills.forEach(s => {
-
     levels[s.id] = s.cur;
-
   }));
-
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
-
     levels,
-
     queueMap,
-
     syncLabel: syncLabel || document.getElementById("syncBadge").textContent
-
   }));
-
 }
-
-
 
 async function exchangeToken(params) {
-
   const res = await fetch("https://login.eveonline.com/v2/oauth/token", {
-
     method: "POST",
-
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-
     body: new URLSearchParams(params).toString()
-
   });
-
   const data = await res.json();
-
   if (!res.ok || data.error) {
-
     throw new Error(data.error_description || data.error || `Token error (${res.status})`);
-
   }
-
   const payload = decodeJwtPayload(data.access_token);
-
   const sub = payload.sub || "";
-
   const charId = sub.includes(":") ? Number(sub.split(":").pop()) : null;
-
   const charName = payload.name || "Unknown";
-
   const auth = {
-
     client_id: params.client_id,
-
     access_token: data.access_token,
-
     refresh_token: data.refresh_token || params.refresh_token,
-
     expires_at: Date.now() + (data.expires_in || 1199) * 1000,
-
     character_id: charId,
-
     character_name: charName
-
   };
-
   saveAuth(auth);
-
   return auth;
-
 }
-
-
 
 async function getValidAuth() {
-
   let auth = loadAuth();
-
   if (!auth || !auth.refresh_token) {
-
     throw new Error("ยังไม่ได้เชื่อมต่อ EVE Online — กรุณากดปุ่ม เชื่อมต่อ EVE Online (SSO)");
-
   }
-
   if (Date.now() > (auth.expires_at || 0) - 60000) {
-
     auth = await exchangeToken({
-
       grant_type: "refresh_token",
-
       refresh_token: auth.refresh_token,
-
       client_id: auth.client_id
-
     });
-
   }
-
   return auth;
-
 }
-
-
 
 async function handleAuthStartup() {
-
   const statusEl = document.getElementById("syncStatusText");
-
   if (location.protocol === "file:") {
-
     statusEl.innerHTML = `⚠️ ตอนนี้เปิดแบบ <code>file://</code> — เมื่ออัปไฟล์นี้ขึ้น <b>GitHub Pages</b> (<code>https://...</code>) แล้วเปิดผ่านลิงก์เว็บ จะสามารถล็อกอิน EVE SSO และดึงข้อมูลสดได้ทันทีครับ`;
-
     return;
-
   }
-
-
-
   const qs = new URLSearchParams(window.location.search);
-
   const code = qs.get("code");
-
   const state = qs.get("state");
-
   const err = qs.get("error");
-
-
-
   if (err) {
-
     statusEl.innerHTML = `❌ <b>ล็อกอินไม่สำเร็จ:</b> ${err}`;
-
     history.replaceState({}, "", REDIRECT_URI);
-
     return;
-
   }
-
-
-
   if (code && state) {
-
     const savedState = sessionStorage.getItem("eve_pkce_state");
-
     const verifier = sessionStorage.getItem("eve_pkce_verifier");
-
     const clientId = localStorage.getItem(CLIENT_ID_KEY);
-
     history.replaceState({}, "", REDIRECT_URI);
-
-
-
     if (state !== savedState || !verifier || !clientId) {
-
       statusEl.innerHTML = `❌ <b>ข้อมูลยืนยันตัวตนไม่ตรงกัน</b> — กรุณากดเชื่อมต่อใหม่อีกครั้ง`;
-
       return;
-
     }
-
     try {
-
       statusEl.textContent = "⏳ กำลังยืนยันการเชื่อมต่อ EVE Online...";
-
       const auth = await exchangeToken({
-
         grant_type: "authorization_code",
-
         code,
-
         client_id: clientId,
-
         code_verifier: verifier
-
       });
-
       sessionStorage.removeItem("eve_pkce_state");
-
       sessionStorage.removeItem("eve_pkce_verifier");
-
       document.getElementById("logoutBtn").style.display = "inline-block";
-
       document.getElementById("ssoBtn").textContent = `✅ เชื่อมต่อแล้ว (${auth.character_name})`;
-
       await syncFromEVE();
-
       return;
-
     } catch (e) {
-
       statusEl.innerHTML = `❌ <b>เชื่อมต่อไม่สำเร็จ:</b> ${e.message}`;
-
       return;
-
     }
-
   }
-
-
-
   const auth = loadAuth();
-
   if (auth && auth.refresh_token) {
-
     document.getElementById("logoutBtn").style.display = "inline-block";
-
     document.getElementById("ssoBtn").textContent = `✅ เชื่อมต่อแล้ว (${auth.character_name})`;
-
     await syncFromEVE();
-
   }
-
 }
-
-
 
 async function syncFromEVE() {
-
   const statusEl = document.getElementById("syncStatusText");
-
   const bannerEl = document.getElementById("queueBanner");
-
   try {
-
     statusEl.textContent = "⏳ กำลังดึงข้อมูลสกิลและ Skill Queue สดจาก EVE Online...";
-
     const auth = await getValidAuth();
-
     const headers = { Authorization: `Bearer ${auth.access_token}` };
-
-
-
     const [skillsRes, queueRes] = await Promise.all([
-
       fetch(`https://esi.evetech.net/latest/characters/${auth.character_id}/skills/?datasource=tranquility`, { headers }),
-
       fetch(`https://esi.evetech.net/latest/characters/${auth.character_id}/skillqueue/?datasource=tranquility`, { headers })
-
     ]);
-
-
-
     if (!skillsRes.ok) throw new Error(`ESI Skills Error ${skillsRes.status}`);
-
     if (!queueRes.ok) throw new Error(`ESI Queue Error ${queueRes.status}`);
-
-
-
     const data = await skillsRes.json();
-
     const queueData = await queueRes.json();
-
-
-
     const skillMap = {};
-
     let trainedCount = 0;
-
     for (const sk of (data.skills || [])) {
-
       skillMap[sk.skill_id] = sk.trained_skill_level || 0;
-
       if (sk.trained_skill_level > 0) trainedCount++;
-
     }
-
-
-
     const newQueueMap = {};
-
     const nowMs = Date.now();
-
     let activeTrainingItem = null;
-
     const rawQueue = (queueData || []).slice().sort((a, b) => a.queue_position - b.queue_position);
-
-
-
     for (const q of rawQueue) {
-
       const finMs = q.finish_date ? new Date(q.finish_date).getTime() : 0;
-
       if (finMs && finMs < nowMs) continue;
-
       const isFirstActive = !activeTrainingItem && q.start_date;
-
       if (isFirstActive) activeTrainingItem = q;
-
-
-
       const prev = newQueueMap[q.skill_id] || { isTraining: false, queuedMax: 0, finishDate: null, pos: q.queue_position };
-
       if (isFirstActive) {
-
         prev.isTraining = true;
-
         prev.trainingLevel = q.finished_level;
-
         prev.finishDate = q.finish_date;
-
       }
-
       if (q.finished_level > prev.queuedMax) prev.queuedMax = q.finished_level;
-
       prev.pos = Math.min(prev.pos, q.queue_position);
-
       newQueueMap[q.skill_id] = prev;
-
     }
-
     queueMap = newQueueMap;
-
-
-
     let updatedCount = 0;
-
     TOPICS.forEach(t => t.skills.forEach(s => {
-
       const newLvl = skillMap[s.id] ?? 0;
-
       if (newLvl !== s.cur) updatedCount++;
-
       s.cur = newLvl;
-
     }));
-
-
-
     const now = new Date();
-
     const timeStr = now.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
-
     const spM = ((data.total_sp || 0) / 1e6).toFixed(2);
-
     const badgeText = `🚀 ${auth.character_name}: ${spM}M SP (${timeStr})`;
-
     document.getElementById("syncBadge").textContent = badgeText;
-
     statusEl.innerHTML = `✅ <b>ซิงค์จาก EVE Online สำเร็จ!</b> ตัวละคร <b>${auth.character_name}</b> (${trainedCount} สกิล, ${spM}M SP) • อัปเดต ${updatedCount} รายการ`;
-
-
-
     if (activeTrainingItem) {
-
       let activeName = `Skill #${activeTrainingItem.skill_id}`;
-
       for (const t of TOPICS) {
-
         const found = t.skills.find(x => x.id === activeTrainingItem.skill_id);
-
         if (found) { activeName = found.name; break; }
-
       }
-
       const left = formatTimeLeft(activeTrainingItem.finish_date);
-
       bannerEl.style.display = "flex";
-
       bannerEl.innerHTML = `
-
         <span>⏳ <b>กำลังเรียนอยู่ตอนนี้:</b> ${activeName} Lv.${activeTrainingItem.finished_level} <span style="color:var(--cyan);">(เหลือ ${left})</span></span>
-
         <span style="color:var(--muted);">มีทั้งหมด ${rawQueue.length} ขั้นใน Skill Queue</span>
-
       `;
-
     } else {
-
       bannerEl.style.display = "flex";
-
       bannerEl.innerHTML = `<span style="color:var(--orange);">⚠️ <b>Skill Queue ว่างอยู่!</b> ไม่มีสกิลที่กำลังเรียนในเกมตอนนี้</span>`;
-
     }
-
-
-
     persistAll(badgeText);
-
     render();
-
   } catch (err) {
-
     statusEl.innerHTML = `❌ <b>ซิงค์ไม่สำเร็จ:</b> ${err.message}`;
-
   }
-
 }
-
-
-
 document.getElementById("ssoBtn").addEventListener("click", async () => {
-
   if (location.protocol === "file:") {
-
     alert("กรุณาอัปไฟล์นี้ขึ้น GitHub Pages (https://...) ก่อนใช้งาน EVE SSO ครับ");
-
     return;
-
   }
-
   const clientId = document.getElementById("clientIdInput").value.trim();
-
   if (!clientId) {
-
     alert("กรุณาวาง EVE Developer Client ID ก่อนครับ");
-
     return;
-
   }
-
   localStorage.setItem(CLIENT_ID_KEY, clientId);
-
-
-
   const verifier = generateVerifier();
-
   const challenge = await sha256Challenge(verifier);
-
   const state = base64UrlEncode(crypto.getRandomValues(new Uint8Array(16)));
-
-
-
   sessionStorage.setItem("eve_pkce_verifier", verifier);
-
   sessionStorage.setItem("eve_pkce_state", state);
-
-
-
   const params = new URLSearchParams({
-
     response_type: "code",
-
     redirect_uri: REDIRECT_URI,
-
     client_id: clientId,
-
     scope: SCOPES,
-
     code_challenge: challenge,
-
     code_challenge_method: "S256",
-
     state
-
   });
 
   window.location.href = `https://login.eveonline.com/v2/oauth/authorize/?${params.toString()}`;
-
 });
-
-
-
 document.getElementById("syncBtn").addEventListener("click", async () => {
-
   if (location.protocol === "file:") {
-
     alert("กรุณาอัปไฟล์นี้ขึ้น GitHub Pages (https://...) ก่อนใช้งานครับ");
-
     return;
-
   }
-
   await syncFromEVE();
-
 });
-
-
-
 document.getElementById("logoutBtn").addEventListener("click", () => {
-
   localStorage.removeItem(AUTH_KEY);
-
   queueMap = {};
-
   document.getElementById("logoutBtn").style.display = "none";
-
   document.getElementById("ssoBtn").textContent = "🔗 เชื่อมต่อ EVE Online (SSO)";
-
   document.getElementById("queueBanner").style.display = "none";
-
   document.getElementById("syncBadge").textContent = "⏳ ออกจากระบบแล้ว";
-
   persistAll("⏳ ออกจากระบบแล้ว");
-
   render();
-
 });
-
-
 
 function getSkillState(s) {
-
   const isDone = s.cur >= s.target;
-
   const q = queueMap[s.id];
-
   const isTraining = Boolean(q && q.isTraining);
-
   const queuedMax = q ? q.queuedMax : 0;
-
   const isQueuedToTarget = !isDone && queuedMax >= s.target;
-
   const isPartiallyQueued = !isDone && queuedMax > s.cur && queuedMax < s.target;
-
   const isInQueue = isTraining || queuedMax > s.cur;
-
   return { isDone, isTraining, queuedMax, isQueuedToTarget, isPartiallyQueued, isInQueue, q };
-
 }
-
-
 
 function buildTopicCard(topic, query) {
-
   let topicDone = 0;
-
   topic.skills.forEach(s => { if (s.cur >= s.target) topicDone++; });
-
-
-
   const todoRows = [];
-
   const doneRows = [];
-
-
-
   topic.skills.forEach(s => {
-
     const st = getSkillState(s);
-
     if (currentFilter === "done" && !st.isDone) return;
-
     if (currentFilter === "unqueued" && (st.isDone || st.isQueuedToTarget)) return;
-
     if (currentFilter === "queued" && !st.isInQueue) return;
-
     if (query && !s.name.toLowerCase().includes(query) && !s.note.toLowerCase().includes(query)) return;
-
-
-
     const row = document.createElement("div");
-
     row.className = `skill-row ${st.isDone ? "done" : ""}`;
-
-
-
     let icon = "📌";
-
     let statusHtml = `<span class="status-tag st-todo">ยังไม่ได้ยัดคิว</span>`;
-
-
-
     if (st.isDone) {
-
       icon = "✅";
-
       statusHtml = `<span class="status-tag st-done">ครบเป้า</span>`;
-
     } else if (st.isTraining) {
-
       icon = "⏳";
-
       const left = formatTimeLeft(st.q.finishDate);
-
       const extra = st.queuedMax < s.target ? ` (คิวถึง Lv.${st.queuedMax})` : "";
-
       statusHtml = `<span class="status-tag st-train">กำลังเรียน Lv.${st.q.trainingLevel} • ${left}${extra}</span>`;
-
     } else if (st.isQueuedToTarget) {
-
       icon = "🕒";
-
       statusHtml = `<span class="status-tag st-queued">อยู่ในคิวถึง Lv.${st.queuedMax}</span>`;
-
     } else if (st.isPartiallyQueued) {
-
       icon = "🕒";
-
       statusHtml = `<span class="status-tag st-prog">ในคิว Lv.${st.queuedMax} (ขาด Lv.${s.target})</span>`;
-
     } else if (s.cur > 0) {
-
       icon = "📌";
-
       statusHtml = `<span class="status-tag st-prog">Lv.${s.cur} → ${s.target} (ยังไม่ยัดคิว)</span>`;
-
     }
-
-
-
     row.innerHTML = `
-
       <span class="state-icon">${icon}</span>
-
       <div>
-
         <div class="skill-name">${s.name}</div>
-
         <div class="skill-note">${s.note}</div>
-
       </div>
-
       <div class="lvl-box">
-
         <span class="lvl-cur">ปัจจุบัน: Lv.${s.cur}</span>
-
         <span>→</span>
-
         <span class="lvl-target">เป้า: Lv.${s.target}</span>
-
       </div>
-
       ${statusHtml}
-
     `;
-
-
-
     if (st.isDone) doneRows.push(row);
-
     else todoRows.push(row);
-
   });
-
-
-
   if (todoRows.length + doneRows.length === 0) return null;
-
-
-
   const isTopicExpanded = query.length > 0 || expandedTopics.has(topic.id);
-
   const card = document.createElement("div");
-
   card.className = `topic-card ${topic.loop === "omega" ? "omega-card" : ""} ${isTopicExpanded ? "expanded" : ""}`;
-
-
-
   const header = document.createElement("div");
-
   header.className = "topic-header";
-
   header.innerHTML = `
-
     <div class="topic-left">
-
       <span class="topic-arrow">${isTopicExpanded ? "▼" : "▶"}</span>
-
       <div>
-
         <div class="topic-title-wrap">
-
           <span class="topic-badge ${topic.badgeClass}">${topic.badgeText}</span>
-
           <h2 class="topic-title">${topic.title}</h2>
-
         </div>
-
         <p class="topic-desc">${topic.desc}</p>
-
       </div>
-
     </div>
-
     <div class="topic-right">
-
       <span class="topic-count ${topicDone === topic.skills.length ? "all-done" : ""}">${topicDone} / ${topic.skills.length}</span>
-
       <button class="btn-copy" onclick="copyTopic(event, '${topic.id}')">📋 คัดลอกใส่ Skill Queue</button>
-
     </div>
-
   `;
-
-
-
   const body = document.createElement("div");
-
   body.className = `topic-body${isTopicExpanded ? "" : " collapsed"}`;
-
-
-
   header.addEventListener("click", () => {
-
     const nowCollapsed = body.classList.toggle("collapsed");
-
     card.classList.toggle("expanded", !nowCollapsed);
-
     header.querySelector(".topic-arrow").textContent = nowCollapsed ? "▶" : "▼";
-
     if (nowCollapsed) expandedTopics.delete(topic.id);
-
     else expandedTopics.add(topic.id);
-
   });
-
-
-
   const list = document.createElement("div");
-
   list.className = "skill-list";
-
-
-
   // 1. Todo / In-progress group: AUTO-EXPANDED by default, and collapsible!
-
   if (todoRows.length > 0) {
-
     const todoGroup = document.createElement("div");
-
     todoGroup.className = "sub-group todo-group";
-
     const isTodoCollapsed = query.length === 0 && collapsedTodoGroups.has(topic.id);
-
-
-
     const todoToggle = document.createElement("button");
-
     todoToggle.className = "group-toggle todo-toggle";
-
     todoToggle.innerHTML = `<span>${isTodoCollapsed ? "▶" : "▼"} 🔶 ยังไม่ตัน / กำลังเรียน (${todoRows.length} สกิล)</span><span>กดเพื่อ${isTodoCollapsed ? "เปิดดู" : "พับเก็บ"}</span>`;
-
-
-
     const todoItems = document.createElement("div");
-
     todoItems.className = `group-items${isTodoCollapsed ? " collapsed" : ""}`;
-
     todoRows.forEach(r => todoItems.appendChild(r));
-
-
-
     todoToggle.addEventListener("click", () => {
-
       const collapsed = todoItems.classList.toggle("collapsed");
-
       if (collapsed) collapsedTodoGroups.add(topic.id);
-
       else collapsedTodoGroups.delete(topic.id);
-
       todoToggle.innerHTML = `<span>${collapsed ? "▶" : "▼"} 🔶 ยังไม่ตัน / กำลังเรียน (${todoRows.length} สกิล)</span><span>กดเพื่อ${collapsed ? "เปิดดู" : "พับเก็บ"}</span>`;
-
     });
-
-
-
     todoGroup.appendChild(todoToggle);
-
     todoGroup.appendChild(todoItems);
-
     list.appendChild(todoGroup);
-
   }
-
-
-
   // 2. Done group: AUTO-COLLAPSED by default, and expandable!
-
   if (doneRows.length > 0) {
-
     const doneGroup = document.createElement("div");
-
     doneGroup.className = "sub-group done-group";
-
     const isDoneExpanded = currentFilter === "done" || query.length > 0 || expandedDoneGroups.has(topic.id);
-
-
-
     const doneToggle = document.createElement("button");
-
     doneToggle.className = "group-toggle done-toggle";
-
     doneToggle.innerHTML = `<span>${isDoneExpanded ? "▼" : "▶"} ✅ ครบตามเป้าแล้ว (${doneRows.length} สกิล)</span><span>กดเพื่อ${isDoneExpanded ? "พับเก็บ" : "เปิดดู"}</span>`;
-
-
-
     const doneItems = document.createElement("div");
-
     doneItems.className = `group-items${isDoneExpanded ? "" : " collapsed"}`;
-
     doneRows.forEach(r => doneItems.appendChild(r));
-
-
-
     doneToggle.addEventListener("click", () => {
-
       const collapsed = doneItems.classList.toggle("collapsed");
-
       if (collapsed) expandedDoneGroups.delete(topic.id);
-
       else expandedDoneGroups.add(topic.id);
-
       doneToggle.innerHTML = `<span>${collapsed ? "▶" : "▼"} ✅ ครบตามเป้าแล้ว (${doneRows.length} สกิล)</span><span>กดเพื่อ${collapsed ? "เปิดดู" : "พับเก็บ"}</span>`;
-
     });
-
-
-
     doneGroup.appendChild(doneToggle);
-
     doneGroup.appendChild(doneItems);
-
     list.appendChild(doneGroup);
-
   }
-
-
-
   body.appendChild(list);
-
   card.appendChild(header);
-
   card.appendChild(body);
-
   return card;
-
 }
-
-
 
 function render() {
-
   const root = document.getElementById("roadmap");
-
   const query = document.getElementById("searchBox").value.trim().toLowerCase();
-
   root.innerHTML = "";
-
-
-
   const alphaCards = [];
-
   const omegaCards = [];
-
-
-
   TOPICS.forEach(topic => {
-
     if (["alpha", "omega"].includes(currentFilter) && topic.loop !== currentFilter) return;
-
     const card = buildTopicCard(topic, query);
-
     if (!card) return;
-
     if (topic.loop === "alpha") alphaCards.push(card);
-
     else omegaCards.push(card);
-
   });
-
-
-
   if (alphaCards.length > 0) {
-
     const alphaHeader = document.createElement("div");
-
     alphaHeader.className = "section-divider section-alpha";
-
     alphaHeader.innerHTML = `<span>🔵 ALPHA MAX — เป้าหมายหลัก (จุดสูงสุดของ Alpha แยกตามหัวข้อ • กดที่หัวข้อเพื่อคลี่ดู)</span>`;
-
     root.appendChild(alphaHeader);
-
     alphaCards.forEach(c => root.appendChild(c));
-
   }
-
-
-
   if (omegaCards.length > 0) {
-
     let omegaTotal = 0, omegaDone = 0;
-
     TOPICS.filter(t => t.loop === "omega").forEach(t => t.skills.forEach(s => {
-
       omegaTotal++;
-
       if (s.cur >= s.target) omegaDone++;
-
     }));
-
-
-
     const showOmega = currentFilter === "omega" || query.length > 0 || omegaSectionExpanded;
-
     const omegaToggle = document.createElement("button");
-
     omegaToggle.className = "section-divider section-omega-toggle";
-
     omegaToggle.innerHTML = `
-
       <span>${showOmega ? "▼" : "▶"} 🟣 OMEGA UPGRADES — ส่วนเสริมสำหรับคนอยากเทพขึ้น (กดเพื่อ${showOmega ? "พับเก็บ" : "เปิดดูแล้วอัป"})</span>
-
       <span style="font-size:0.86rem; font-weight:600;">${omegaDone} / ${omegaTotal} สกิล</span>
-
     `;
-
-
-
     const omegaContainer = document.createElement("div");
-
     omegaContainer.className = `omega-container${showOmega ? "" : " collapsed"}`;
-
     omegaCards.forEach(c => omegaContainer.appendChild(c));
-
-
-
     omegaToggle.addEventListener("click", () => {
-
       const collapsed = omegaContainer.classList.toggle("collapsed");
-
       omegaSectionExpanded = !collapsed;
-
       omegaToggle.innerHTML = `
-
         <span>${collapsed ? "▶" : "▼"} 🟣 OMEGA UPGRADES — ส่วนเสริมสำหรับคนอยากเทพขึ้น (กดเพื่อ${collapsed ? "เปิดดูแล้วอัป" : "พับเก็บ"})</span>
-
         <span style="font-size:0.86rem; font-weight:600;">${omegaDone} / ${omegaTotal} สกิล</span>
-
       `;
-
     });
-
-
-
     root.appendChild(omegaToggle);
-
     root.appendChild(omegaContainer);
-
   }
-
-
-
   // Overall Alpha Max progress bar
-
   let alphaTotal = 0, alphaDone = 0;
-
   TOPICS.filter(t => t.loop === "alpha").forEach(t => t.skills.forEach(s => {
-
     alphaTotal++;
-
     if (s.cur >= s.target) alphaDone++;
-
   }));
-
   const pct = alphaTotal ? Math.round((alphaDone / alphaTotal) * 100) : 0;
-
   document.getElementById("overallText").textContent = `${alphaDone} / ${alphaTotal} สกิล (${pct}%)`;
-
   document.getElementById("overallBar").style.width = `${pct}%`;
-
 }
 
-
-
 window.copyTopic = function(e, topicId) {
-
   e.stopPropagation();
-
   const topic = TOPICS.find(t => t.id === topicId);
-
   const lines = [];
-
   topic.skills.forEach(s => {
-
     const st = getSkillState(s);
-
     if (!st.isDone && !st.isQueuedToTarget) lines.push(`${s.name} ${s.target}`);
-
   });
-
   const text = lines.length ? lines.join("\n") : "สกิลในหัวข้อนี้ครบหรืออยู่ในคิวหมดแล้ว!";
-
   navigator.clipboard.writeText(text).then(() => {
-
     const btn = e.target;
-
     const old = btn.textContent;
-
     btn.textContent = "✅ คัดลอกแล้ว!";
-
     setTimeout(() => btn.textContent = old, 1400);
-
   });
-
 };
-
-
-
 document.querySelectorAll(".controls .btn[data-filter]").forEach(btn => {
-
   btn.addEventListener("click", () => {
-
     document.querySelectorAll(".controls .btn[data-filter]").forEach(b => b.classList.remove("active"));
-
     btn.classList.add("active");
-
     currentFilter = btn.dataset.filter;
-
     render();
-
   });
-
 });
-
-
-
 document.getElementById("expandAllBtn").addEventListener("click", () => {
-
   TOPICS.forEach(t => expandedTopics.add(t.id));
-
   omegaSectionExpanded = true;
-
   render();
-
 });
-
-
-
 document.getElementById("collapseAllBtn").addEventListener("click", () => {
-
   expandedTopics.clear();
-
   omegaSectionExpanded = false;
-
   render();
-
 });
-
-
-
 document.getElementById("searchBox").addEventListener("input", render);
-
-
-
 initData();
-
 render();
-
 handleAuthStartup();
 
 </script>
-
 </body>
-
 </html>

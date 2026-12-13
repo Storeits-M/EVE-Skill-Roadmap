@@ -668,14 +668,18 @@ const TOPICS = [
     badgeClass: "badge-alpha",
     badgeText: "ALPHA MAX • MINING",
     title: "8. Mining",
-    desc: "ขุดแร่ (Pioneer / Venture) + เพิ่มผลผลิต Yield + หลอมแร่ (Reprocessing)",
+    desc: "ขุดแร่/แก๊ส/น้ำแข็ง + เพิ่มผลผลิต Yield/Crit + หลอมแร่ (Reprocessing) + ยานขุดแร่ (Venture / Pioneer)",
     skills: [
-      { id: 89241, name: "Mining Destroyer", cur: 1, target: 4, note: "สกิลประจำตัว Pioneer เพิ่มผลผลิตการขุดและความเร็ว (ตัน Alpha Lv.4)" },
-      { id: 32918, name: "Mining Frigate", cur: 3, target: 4, note: "สกิลประจำตัว Venture เพิ่มผลผลิตการขุด (ตัน Alpha Lv.4)" },
       { id: 3386, name: "Mining", cur: 4, target: 4, note: "+5%/เลเวล Mining Yield (ตัน Alpha Lv.4 — Miner II ต้อง Omega)" },
-      { id: 3410, name: "Astrogeology", cur: 0, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — มีอยู่ในส่วน Omega)" },
       { id: 22578, name: "Mining Upgrades", cur: 4, target: 4, note: "ลด CPU Penalty ของ Mining Laser Upgrade II (ตัน Alpha Lv.4)" },
-      { id: 3385, name: "Reprocessing", cur: 2, target: 3, note: "เพิ่มแร่ที่ได้จากการหลอมเพื่อนำไปผลิตของใช้เอง (ตัน Alpha Lv.3)" }
+      { id: 90727, name: "Mining Precision", cur: 0, target: 3, note: "เพิ่มโอกาสขุดติดคริติคอล (Mining Crit) +10%/เลเวล (ตัน Alpha Lv.3)" },
+      { id: 25544, name: "Gas Cloud Harvesting", cur: 0, target: 2, note: "ขุดแก๊สด้วย Gas Cloud Harvester I ได้สูงสุด 2 หัว พอดี Venture (ตัน Alpha Lv.2)" },
+      { id: 16281, name: "Ice Harvesting", cur: 0, target: 2, note: "ขุดน้ำแข็ง Ice (ตัน Alpha Lv.2 • ต้องมี Mining Lv.4 — ยานขุดน้ำแข็งเฉพาะทางส่วนใหญ่ต้อง Omega)" },
+      { id: 3385, name: "Reprocessing", cur: 2, target: 3, note: "เพิ่มแร่ที่ได้จากการหลอมเพื่อนำไปผลิตของใช้เอง (ตัน Alpha Lv.3)" },
+      { id: 3410, name: "Astrogeology", cur: 0, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — มีอยู่ในส่วน Omega)" },
+      // Mining Ships (อยู่แถวล่างสุดของหัวข้อ)
+      { id: 32918, name: "Mining Frigate", cur: 3, target: 4, note: "[ยานขุดแร่] สกิลประจำตัว Venture เพิ่มผลผลิตการขุด (ตัน Alpha Lv.4)" },
+      { id: 89241, name: "Mining Destroyer", cur: 1, target: 4, note: "[ยานขุดแร่] สกิลประจำตัว Pioneer เพิ่มผลผลิตการขุดและความเร็ว (ตัน Alpha Lv.4)" }
     ]
   },
 
@@ -932,7 +936,7 @@ const TOPICS = [
       { id: 22551, name: "Exhumers", cur: 0, target: 4, note: "[Omega] ขับ Skiff / Mackinaw / Hulk (เรือขุด T2)" },
       { id: 3385, name: "Reprocessing", cur: 2, target: 5, note: "[Omega] ทางผ่าน Reprocessing Efficiency" },
       { id: 3389, name: "Reprocessing Efficiency", cur: 0, target: 5, note: "[Omega] เพิ่มแร่ที่ได้จากการหลอมอีก +10%" },
-      { id: 33941, name: "Ice Harvesting", cur: 0, target: 5, note: "[Omega] ขุดก้อนน้ำแข็ง Ice" }
+      { id: 16281, name: "Ice Harvesting", cur: 0, target: 5, note: "[Omega] ขุดก้อนน้ำแข็ง Ice" }
     ]
   },
   {

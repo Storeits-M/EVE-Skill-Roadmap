@@ -378,9 +378,90 @@
   .done-toggle { color: var(--green); }
   .done-toggle:hover { background: rgba(34, 197, 94, 0.08); }
   .group-items.collapsed { display: none; }
+  .queue-view-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  }
+  .queue-view-header {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(17, 24, 39, 0.9));
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .queue-view-title { margin: 0; font-size: 1.08rem; color: #fff; }
+  .queue-view-meta { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+  .queue-list { display: flex; flex-direction: column; }
+  .queue-item {
+    display: grid;
+    grid-template-columns: 44px 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(37, 51, 77, 0.55);
+  }
+  .queue-item:last-child { border-bottom: none; }
+  .queue-item.is-training {
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 3px solid var(--cyan);
+  }
+  .queue-pos {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 0;
+    text-align: center;
+  }
+  .queue-item.is-training .queue-pos {
+    color: var(--cyan);
+    border-color: rgba(56, 189, 248, 0.5);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .queue-skill-name { font-weight: 600; color: #fff; font-size: 0.95rem; }
+  .queue-skill-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .queue-lvl-pill {
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--gold);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    white-space: nowrap;
+  }
+  .queue-item.is-training .queue-lvl-pill {
+    background: rgba(34, 197, 94, 0.16);
+    color: var(--green);
+    border-color: rgba(34, 197, 94, 0.4);
+  }
+  .queue-time {
+    text-align: right;
+    font-size: 0.82rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .queue-time b { color: var(--cyan); }
+  .queue-empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.7;
+  }
   @media (max-width: 720px) {
     .skill-row { grid-template-columns: 26px 1fr; }
     .lvl-box, .status-tag { grid-column: 2; justify-self: start; }
+    .queue-item { grid-template-columns: 40px 1fr; }
+    .queue-lvl-pill, .queue-time { grid-column: 2; justify-self: start; text-align: left; }
   }
 
 </style>
@@ -429,6 +510,7 @@
   </header>
   <div class="controls">
     <button class="btn active" data-filter="all">ทั้งหมด</button>
+    <button class="btn" data-filter="queue_view" id="queueViewBtn">🕒 หน้าสกิล Queue <span id="queueCountPill"></span></button>
     <button class="btn" data-filter="unqueued">📌 ยังไม่ได้ยัดคิว</button>
     <button class="btn" data-filter="queued">⏳ กำลังเรียน / อยู่ในคิว</button>
     <button class="btn" data-filter="done">✅ ตันแล้ว</button>
@@ -487,13 +569,13 @@ const TOPICS = [
       { id: 3319, name: "Missile Launcher Operation", cur: 4, target: 5, note: "ยิงจรวดไวขึ้น +10% และจำเป็นสำหรับ Launcher T2 (ตัน Alpha Lv.5)" },
       { id: 3320, name: "Rockets", cur: 3, target: 5, note: "จรวดระยะประชิดสำหรับเรือเล็ก (ตัน Alpha Lv.5)" },
       { id: 3321, name: "Light Missiles", cur: 4, target: 5, note: "หัวใจของ RLML (+25% ดาเมจ & ปลด T2 Rapid Light Launcher ใน Alpha ได้!)" },
-      { id: 25719, name: "Heavy Assault Missiles", cur: 3, target: 4, note: "สาย HAM ยิงต่อเนื่อง PvE (ตัน Alpha Lv.4)" },
+      { id: 25719, name: "Heavy Assault Missiles", cur: 3, target: 5, note: "สาย HAM ยิงต่อเนื่อง PvE (ตัน Alpha Lv.5 — ทางผ่าน HAM II)" },
       { id: 3324, name: "Heavy Missiles", cur: 1, target: 5, note: "ใช้กับ Rapid Heavy Missile Launcher (RHML) และ Heavy Missile (ตัน Alpha Lv.5)" },
       { id: 3326, name: "Cruise Missiles", cur: 0, target: 4, note: "จรวดยิงไกล Battleship 100+ km (ตัน Alpha Lv.4)" },
       { id: 3325, name: "Torpedoes", cur: 0, target: 4, note: "จรวดระยะประชิดดาเมจหนักสุดของ Battleship (ตัน Alpha Lv.4)" },
       { id: 20315, name: "Warhead Upgrades", cur: 3, target: 3, note: "+2%/เลเวล ดาเมจจรวดทุกชนิด (ตัน Alpha Lv.3)" },
       { id: 20312, name: "Guided Missile Precision", cur: 3, target: 3, note: "ลด Explosion Radius ช่วยให้จรวดยิงเรือเล็กเข้าเต็มขึ้น (ตัน Alpha Lv.3)" },
-      { id: 12442, name: "Missile Projection", cur: 4, target: 4, note: "เพิ่มความเร็วลูกจรวด +10%/เลเวล (ตัน Alpha Lv.4)" },
+      { id: 12442, name: "Missile Projection", cur: 4, target: 2, note: "เพิ่มความเร็วลูกจรวด +10%/เลเวล (ตัน Alpha Lv.2)" },
       { id: 12441, name: "Missile Bombardment", cur: 4, target: 4, note: "เพิ่มระยะเวลาบินของจรวด +10%/เลเวล (ตัน Alpha Lv.4)" },
       { id: 21071, name: "Rapid Launch", cur: 4, target: 4, note: "ยิงจรวดรัวขึ้น +3%/เลเวล (ตัน Alpha Lv.4)" },
       { id: 20314, name: "Target Navigation Prediction", cur: 4, target: 3, note: "ลดผลกระทบจากความเร็วเป้า ทำให้ยิงเป้าวิ่งไวแรงขึ้น (ตัน Alpha Lv.3)" },
@@ -516,8 +598,8 @@ const TOPICS = [
     skills: [
       { id: 3435, name: "Propulsion Jamming", cur: 3, target: 4, note: "ลด Cap ของ Web (สโลว์), Warp Scrambler (ห้ามวาร์ป), Warp Disruptor (ตัน Alpha Lv.4)" },
       { id: 3423, name: "Capacitor Emission Systems", cur: 3, target: 4, note: "ลด Cap ของ Energy Neutralizer & Nosferatu (ดูด/เผา Cap ศัตรู, ตัน Alpha Lv.4)" },
-      { id: 19759, name: "Long Distance Jamming", cur: 3, target: 4, note: "เพิ่ม Optimal Range ของ EWAR ทุกชนิด +10%/เลเวล (ตัน Alpha Lv.4)" },
-      { id: 19760, name: "Frequency Modulation", cur: 3, target: 4, note: "เพิ่ม Falloff Range ของ EWAR ทุกชนิด +10%/เลเวล (ตัน Alpha Lv.4)" },
+      { id: 19759, name: "Long Distance Jamming", cur: 3, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — มีอยู่ในส่วน Omega)" },
+      { id: 19760, name: "Frequency Modulation", cur: 3, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — มีอยู่ในส่วน Omega)" },
       { id: 3434, name: "Weapon Disruption", cur: 3, target: 4, note: "ลด Cap ของ Tracking / Guidance Disruptor (ป่วนปืน/จรวดศัตรู, ตัน Alpha Lv.4)" },
       { id: 3427, name: "Electronic Warfare", cur: 4, target: 4, note: "ลด Cap ของ ECM Jammer (แจมให้ศัตรูหลุดล็อกเป้า, ตัน Alpha Lv.4)" },
       { id: 3433, name: "Sensor Linking", cur: 3, target: 3, note: "ลด Cap ของ Sensor Dampener (ลดระยะล็อก/ความไวล็อกเป้าศัตรู, ตัน Alpha Lv.3)" },
@@ -544,7 +626,7 @@ const TOPICS = [
       { id: 12305, name: "Drone Navigation", cur: 4, target: 4, note: "เพิ่มความเร็วการบินของโดรน +5%/เลเวล (ตัน Alpha Lv.4)" },
       { id: 23606, name: "Drone Sharpshooting", cur: 4, target: 4, note: "เพิ่มระยะยิง Optimal ของโดรน +5%/เลเวล (ตัน Alpha Lv.4)" },
       { id: 26255, name: "Drones Rigging", cur: 3, target: 3, note: "ลด Penalty ของ Drone Rigs (ตัน Alpha Lv.3)" },
-      { id: 3440, name: "Salvage Drone Operation", cur: 0, target: 3, note: "ใช้โดรนเก็บซากอัตโนมัติ (Salvage Drone I) — Alpha เรียนได้ถึง Lv.3" }
+      { id: 3440, name: "Salvage Drone Operation", cur: 0, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — ใช้โดรนเก็บซาก Salvage Drone I)" }
     ]
   },
 
@@ -609,7 +691,7 @@ const TOPICS = [
       { id: 3453, name: "Evasive Maneuvering", cur: 4, target: 3, note: "[Nav] หันหัว/เลี้ยว/วาร์ปไวขึ้น +5%/เลเวล (ตัน Alpha Lv.3)" },
       { id: 3452, name: "Acceleration Control", cur: 3, target: 3, note: "[Nav] เพิ่มบูสต์ความเร็ว AB & MWD +5%/เลเวล (ตัน Alpha Lv.3)" },
       { id: 3450, name: "Afterburner", cur: 3, target: 3, note: "[Nav] ลดระยะเวลา Cycle ของ AB (ตัน Alpha Lv.3)" },
-      { id: 3451, name: "Fuel Conservation", cur: 3, target: 4, note: "[Nav] ลด Cap ของ Afterburner -10%/เลเวล (ตัน Alpha Lv.4)" },
+      { id: 3451, name: "Fuel Conservation", cur: 3, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — ลด Cap ของ Afterburner)" },
       { id: 3454, name: "High Speed Maneuvering", cur: 3, target: 3, note: "[Nav] ลด Cap ของ MWD -5%/เลเวล (ตัน Alpha Lv.3)" },
       { id: 3455, name: "Warp Drive Operation", cur: 4, target: 3, note: "[Nav] ลด Cap ที่ใช้ตอนวาร์ป -10%/เลเวล (ตัน Alpha Lv.3)" },
       // Targeting & Overheat
@@ -674,12 +756,12 @@ const TOPICS = [
       { id: 22578, name: "Mining Upgrades", cur: 4, target: 4, note: "ลด CPU Penalty ของ Mining Laser Upgrade II (ตัน Alpha Lv.4)" },
       { id: 90727, name: "Mining Precision", cur: 0, target: 3, note: "เพิ่มโอกาสขุดติดคริติคอล (Mining Crit) +10%/เลเวล (ตัน Alpha Lv.3)" },
       { id: 25544, name: "Gas Cloud Harvesting", cur: 0, target: 2, note: "ขุดแก๊สด้วย Gas Cloud Harvester I ได้สูงสุด 2 หัว พอดี Venture (ตัน Alpha Lv.2)" },
-      { id: 16281, name: "Ice Harvesting", cur: 0, target: 2, note: "ขุดน้ำแข็ง Ice (ตัน Alpha Lv.2 • ต้องมี Mining Lv.4 — ยานขุดน้ำแข็งเฉพาะทางส่วนใหญ่ต้อง Omega)" },
+      { id: 16281, name: "Ice Harvesting", cur: 0, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — มีอยู่ในส่วน Omega)" },
       { id: 3385, name: "Reprocessing", cur: 2, target: 3, note: "เพิ่มแร่ที่ได้จากการหลอมเพื่อนำไปผลิตของใช้เอง (ตัน Alpha Lv.3)" },
       { id: 3410, name: "Astrogeology", cur: 0, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — มีอยู่ในส่วน Omega)" },
       // Mining Ships (อยู่แถวล่างสุดของหัวข้อ)
       { id: 32918, name: "Mining Frigate", cur: 3, target: 4, note: "[ยานขุดแร่] สกิลประจำตัว Venture เพิ่มผลผลิตการขุด (ตัน Alpha Lv.4)" },
-      { id: 89241, name: "Mining Destroyer", cur: 1, target: 4, note: "[ยานขุดแร่] สกิลประจำตัว Pioneer เพิ่มผลผลิตการขุดและความเร็ว (ตัน Alpha Lv.4)" }
+      { id: 89241, name: "Mining Destroyer", cur: 1, target: 2, note: "[ยานขุดแร่] สกิลประจำตัว Pioneer เพิ่มผลผลิตการขุดและความเร็ว (ตัน Alpha Lv.2)" }
     ]
   },
 
@@ -710,7 +792,7 @@ const TOPICS = [
       { id: 3387, name: "Mass Production", cur: 3, target: 3, note: "[QOL] เพิ่มคิวผลิตพร้อมกัน (ตัน Alpha Lv.3)" },
       { id: 3402, name: "Science", cur: 4, target: 4, note: "[QOL] ลดเวลา Copy/Research Blueprint (ตัน Alpha Lv.4)" },
       { id: 25739, name: "Astrometric Rangefinding", cur: 0, target: 2, note: "[QOL] เพิ่มความแรงสแกน Probe +5%/เลเวล (ตัน Alpha Lv.2)" },
-      { id: 25810, name: "Astrometric Pinpointing", cur: 0, target: 2, note: "[QOL] ลดความคลาดเคลื่อนของ Probe Scan (ตัน Alpha Lv.2)" },
+      { id: 25810, name: "Astrometric Pinpointing", cur: 0, target: 0, note: "⚠️ Alpha เรียนไม่ได้ (ต้อง Omega เท่านั้น — ต้องใช้ Astrometrics IV แต่ Alpha ตัน III)" },
       { id: 25811, name: "Astrometric Acquisition", cur: 0, target: 2, note: "[QOL] สแกน Probe ไวขึ้น +5%/เลเวล (ตัน Alpha Lv.2)" }
     ]
   },
@@ -968,6 +1050,8 @@ const REDIRECT_URI = window.location.origin + window.location.pathname;
 let currentFilter = "all";
 // Skill Queue state: skillId -> { isTraining: bool, queuedMax: number, finishDate: string|null, pos: number }
 let queueMap = {};
+let rawQueue = [];
+let skillNamesCache = {};
 // Track expanded/collapsed state
 const expandedTopics = new Set();
 const collapsedTodoGroups = new Set();
@@ -1040,6 +1124,8 @@ function initData() {
         }));
       }
       if (saved.queueMap) queueMap = saved.queueMap;
+      if (Array.isArray(saved.rawQueue)) rawQueue = saved.rawQueue;
+      if (saved.skillNamesCache) skillNamesCache = saved.skillNamesCache;
       if (saved.syncLabel) document.getElementById("syncBadge").textContent = saved.syncLabel;
     }
   } catch (e) {}
@@ -1053,6 +1139,8 @@ function persistAll(syncLabel) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify({
     levels,
     queueMap,
+    rawQueue,
+    skillNamesCache,
     syncLabel: syncLabel || document.getElementById("syncBadge").textContent
   }));
 }
@@ -1173,10 +1261,16 @@ async function syncFromEVE() {
     const newQueueMap = {};
     const nowMs = Date.now();
     let activeTrainingItem = null;
-    const rawQueue = (queueData || []).slice().sort((a, b) => a.queue_position - b.queue_position);
-    for (const q of rawQueue) {
+    const sortedQueue = (queueData || []).slice().sort((a, b) => a.queue_position - b.queue_position);
+    const activeQueueItems = [];
+    const unknownSkillIds = new Set();
+    for (const q of sortedQueue) {
       const finMs = q.finish_date ? new Date(q.finish_date).getTime() : 0;
       if (finMs && finMs < nowMs) continue;
+      activeQueueItems.push(q);
+      if (!findSkillMeta(q.skill_id) && !skillNamesCache[q.skill_id]) {
+        unknownSkillIds.add(q.skill_id);
+      }
       const isFirstActive = !activeTrainingItem && q.start_date;
       if (isFirstActive) activeTrainingItem = q;
       const prev = newQueueMap[q.skill_id] || { isTraining: false, queuedMax: 0, finishDate: null, pos: q.queue_position };
@@ -1189,6 +1283,22 @@ async function syncFromEVE() {
       prev.pos = Math.min(prev.pos, q.queue_position);
       newQueueMap[q.skill_id] = prev;
     }
+    if (unknownSkillIds.size > 0) {
+      try {
+        const namesRes = await fetch("https://esi.evetech.net/latest/universe/names/?datasource=tranquility", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Array.from(unknownSkillIds))
+        });
+        if (namesRes.ok) {
+          const namesData = await namesRes.json();
+          for (const item of namesData) {
+            if (item && item.id && item.name) skillNamesCache[item.id] = item.name;
+          }
+        }
+      } catch (e) {}
+    }
+    rawQueue = activeQueueItems;
     queueMap = newQueueMap;
     let updatedCount = 0;
     TOPICS.forEach(t => t.skills.forEach(s => {
@@ -1203,17 +1313,20 @@ async function syncFromEVE() {
     document.getElementById("syncBadge").textContent = badgeText;
     statusEl.innerHTML = `✅ <b>ซิงค์จาก EVE Online สำเร็จ!</b> ตัวละคร <b>${auth.character_name}</b> (${trainedCount} สกิล, ${spM}M SP) • อัปเดต ${updatedCount} รายการ`;
     if (activeTrainingItem) {
-      let activeName = `Skill #${activeTrainingItem.skill_id}`;
-      for (const t of TOPICS) {
-        const found = t.skills.find(x => x.id === activeTrainingItem.skill_id);
-        if (found) { activeName = found.name; break; }
-      }
+      const activeName = getSkillDisplayName(activeTrainingItem.skill_id);
       const left = formatTimeLeft(activeTrainingItem.finish_date);
       bannerEl.style.display = "flex";
       bannerEl.innerHTML = `
         <span>⏳ <b>กำลังเรียนอยู่ตอนนี้:</b> ${activeName} Lv.${activeTrainingItem.finished_level} <span style="color:var(--cyan);">(เหลือ ${left})</span></span>
-        <span style="color:var(--muted);">มีทั้งหมด ${rawQueue.length} ขั้นใน Skill Queue</span>
+        <span style="color:var(--muted);">มีทั้งหมด ${rawQueue.length} ขั้นใน Skill Queue • <a href="#" id="openQueueFromBanner" style="color:var(--cyan); text-decoration:underline;">เปิดดูหน้าคิว →</a></span>
       `;
+      const link = document.getElementById("openQueueFromBanner");
+      if (link) {
+        link.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          openQueueView();
+        });
+      }
     } else {
       bannerEl.style.display = "flex";
       bannerEl.innerHTML = `<span style="color:var(--orange);">⚠️ <b>Skill Queue ว่างอยู่!</b> ไม่มีสกิลที่กำลังเรียนในเกมตอนนี้</span>`;
@@ -1262,6 +1375,7 @@ document.getElementById("syncBtn").addEventListener("click", async () => {
 document.getElementById("logoutBtn").addEventListener("click", () => {
   localStorage.removeItem(AUTH_KEY);
   queueMap = {};
+  rawQueue = [];
   document.getElementById("logoutBtn").style.display = "none";
   document.getElementById("ssoBtn").textContent = "🔗 เชื่อมต่อ EVE Online (SSO)";
   document.getElementById("queueBanner").style.display = "none";
@@ -1411,10 +1525,134 @@ function buildTopicCard(topic, query) {
   return card;
 }
 
+function findSkillMeta(skillId) {
+  for (const t of TOPICS) {
+    const found = t.skills.find(x => x.id === skillId);
+    if (found) return { skill: found, topic: t };
+  }
+  return null;
+}
+
+function getSkillDisplayName(skillId) {
+  const meta = findSkillMeta(skillId);
+  if (meta) return meta.skill.name;
+  if (skillNamesCache[skillId]) return skillNamesCache[skillId];
+  return `Skill #${skillId}`;
+}
+
+function openQueueView() {
+  document.querySelectorAll(".controls .btn[data-filter]").forEach(b => b.classList.remove("active"));
+  const qBtn = document.getElementById("queueViewBtn");
+  if (qBtn) qBtn.classList.add("active");
+  currentFilter = "queue_view";
+  render();
+}
+
+function formatFinishDateTime(isoStr) {
+  if (!isoStr) return "หยุดชั่วคราว (Paused)";
+  const d = new Date(isoStr);
+  return d.toLocaleString("th-TH", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+function renderQueueView(root, query) {
+  const nowMs = Date.now();
+  let firstTrainingSeen = false;
+  const activeItems = rawQueue
+    .filter(q => !q.finish_date || new Date(q.finish_date).getTime() >= nowMs)
+    .map((q, idx) => {
+      const isTraining = !firstTrainingSeen && Boolean(q.start_date);
+      if (isTraining) firstTrainingSeen = true;
+      return { ...q, _posNum: idx + 1, _isTraining: isTraining };
+    });
+  const filtered = activeItems.filter(q => {
+    if (!query) return true;
+    const name = getSkillDisplayName(q.skill_id).toLowerCase();
+    const meta = findSkillMeta(q.skill_id);
+    const topicTitle = meta ? meta.topic.title.toLowerCase() : "";
+    return name.includes(query) || topicTitle.includes(query);
+  });
+
+  const lastWithFinish = [...activeItems].reverse().find(q => q.finish_date);
+  const totalLeft = lastWithFinish ? formatTimeLeft(lastWithFinish.finish_date) : "-";
+
+  const card = document.createElement("div");
+  card.className = "queue-view-card";
+  card.innerHTML = `
+    <div class="queue-view-header">
+      <div>
+        <h2 class="queue-view-title">🕒 Skill Queue ปัจจุบัน (เรียงตามลำดับในเกม)</h2>
+        <div class="queue-view-meta">
+          แสดงสกิลที่กำลังเรียนและรอคิวทั้งหมด ${activeItems.length} ขั้น
+          ${lastWithFinish ? ` • คิวทั้งหมดจบในอีก <b style="color:var(--cyan);">${totalLeft}</b> (${formatFinishDateTime(lastWithFinish.finish_date)})` : ""}
+        </div>
+      </div>
+      <button class="btn" id="backToRoadmapBtn">← กลับไปดูหัวข้อทั้งหมด</button>
+    </div>
+  `;
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "queue-empty";
+    if (activeItems.length === 0) {
+      empty.innerHTML = `ยังไม่มีข้อมูล Skill Queue ที่กำลังเรียนอยู่<br><span style="font-size:0.84rem;">กด <b>🔄 Refresh (ดึงจาก EVE สด)</b> หรือตรวจสอบว่าในเกมได้ใส่สกิลลงคิวไว้แล้ว</span>`;
+    } else {
+      empty.textContent = `ไม่พบสกิลในคิวที่ตรงกับ "${query}"`;
+    }
+    card.appendChild(empty);
+  } else {
+    const list = document.createElement("div");
+    list.className = "queue-list";
+    filtered.forEach((q) => {
+      const isTraining = q._isTraining;
+      const meta = findSkillMeta(q.skill_id);
+      const name = getSkillDisplayName(q.skill_id);
+      const subText = meta
+        ? `${meta.topic.title} • เป้าใน Roadmap: Lv.${meta.skill.target}`
+        : `สกิลนอก Roadmap (ID: ${q.skill_id})`;
+      const leftStr = q.finish_date ? formatTimeLeft(q.finish_date) : "Paused";
+      const item = document.createElement("div");
+      item.className = `queue-item ${isTraining ? "is-training" : ""}`;
+      item.innerHTML = `
+        <div class="queue-pos">${isTraining ? "▶ #1" : `#${q._posNum}`}</div>
+        <div>
+          <div class="queue-skill-name">${name}</div>
+          <div class="queue-skill-sub">${subText}</div>
+        </div>
+        <div class="queue-lvl-pill">${isTraining ? "⏳ กำลังเรียน" : "🕒 รอคิว"} Lv.${q.finished_level}</div>
+        <div class="queue-time">
+          <div>${isTraining ? `เหลือ <b>${leftStr}</b>` : `เสร็จใน <b>${leftStr}</b>`}</div>
+          <div style="font-size:0.76rem;">${formatFinishDateTime(q.finish_date)}</div>
+        </div>
+      `;
+      list.appendChild(item);
+    });
+    card.appendChild(list);
+  }
+
+  root.appendChild(card);
+  const backBtn = document.getElementById("backToRoadmapBtn");
+  if (backBtn) {
+    backBtn.addEventListener("click", () => {
+      document.querySelectorAll(".controls .btn[data-filter]").forEach(b => b.classList.remove("active"));
+      const allBtn = document.querySelector('.controls .btn[data-filter="all"]');
+      if (allBtn) allBtn.classList.add("active");
+      currentFilter = "all";
+      render();
+    });
+  }
+}
+
 function render() {
   const root = document.getElementById("roadmap");
   const query = document.getElementById("searchBox").value.trim().toLowerCase();
   root.innerHTML = "";
+  const activeQCount = rawQueue.filter(q => !q.finish_date || new Date(q.finish_date).getTime() >= Date.now()).length;
+  const qPill = document.getElementById("queueCountPill");
+  if (qPill) qPill.textContent = activeQCount > 0 ? `(${activeQCount})` : "";
+
+  if (currentFilter === "queue_view") {
+    renderQueueView(root, query);
+  } else {
   const alphaCards = [];
   const omegaCards = [];
   TOPICS.forEach(topic => {
@@ -1457,6 +1695,7 @@ function render() {
     });
     root.appendChild(omegaToggle);
     root.appendChild(omegaContainer);
+  }
   }
   // Overall Alpha Max progress bar
   let alphaTotal = 0, alphaDone = 0;
